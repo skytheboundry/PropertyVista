@@ -58,3 +58,10 @@ export interface NewProperty {
     contactNumber: string;
     images: string[];
 }
+
+export interface UserFormData {
+    name: string;
+    email: string;
+    password: string;
+    rechargeAmount: number;
+}

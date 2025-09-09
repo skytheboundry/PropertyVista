@@ -12,19 +12,18 @@ import Link from "next/link";
 import { UserPlus } from "lucide-react";
 import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/logo';
+import UpiPayment from '@/components/upi-payment';
+import type { UserFormData } from '@/lib/types';
+
 
 export default function RegisterPage() {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [rechargeAmount, setRechargeAmount] = useState('10');
-  const { signUp } = useAuth();
-  const router = useRouter();
+  const [step, setStep] = useState<'details' | 'payment'>('details');
+  const [formData, setFormData] = useState<UserFormData | null>(null);
+
   const { toast } = useToast();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (Number(rechargeAmount) < 10) {
+  const handleDetailsSubmit = (data: UserFormData) => {
+    if (data.rechargeAmount < 10) {
         toast({
             variant: 'destructive',
             title: 'Invalid Amount',
@@ -32,21 +31,10 @@ export default function RegisterPage() {
         });
         return;
     }
-    try {
-      await signUp(email, password, name, Number(rechargeAmount));
-      router.push('/');
-      toast({
-        title: 'Registration Successful',
-        description: 'Welcome to Property Vista! Your wallet has been credited.',
-      });
-    } catch (error: any) {
-        toast({
-            variant: 'destructive',
-            title: 'Registration Failed',
-            description: error.message,
-        });
-    }
+    setFormData(data);
+    setStep('payment');
   };
+  
 
   return (
     <div className="flex min-h-screen flex-col bg-secondary">
@@ -54,13 +42,33 @@ export default function RegisterPage() {
         <Logo />
       </header>
       <main className="flex-1 flex items-center justify-center py-12">
+        {step === 'details' && <RegisterForm onSubmit={handleDetailsSubmit} />}
+        {step === 'payment' && formData && <UpiPayment formData={formData} />}
+      </main>
+    </div>
+  );
+}
+
+
+function RegisterForm({ onSubmit }: { onSubmit: (data: UserFormData) => void }) {
+    const [name, setName] = useState('');
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [rechargeAmount, setRechargeAmount] = useState('10');
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        onSubmit({ name, email, password, rechargeAmount: Number(rechargeAmount) });
+    };
+
+    return (
         <Card className="w-full max-w-sm">
             <CardHeader className="text-center">
                 <div className="mb-4">
                     <UserPlus className="mx-auto h-8 w-8 text-primary" />
                 </div>
                 <CardTitle className="text-2xl font-headline">Create an Account</CardTitle>
-                <CardDescription>Enter your information to create an account</CardDescription>
+                <CardDescription>Enter your information to create an account and add funds to your wallet.</CardDescription>
             </CardHeader>
             <CardContent>
                 <form onSubmit={handleSubmit}>
@@ -78,11 +86,11 @@ export default function RegisterPage() {
                             <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="rechargeAmount">Recharge Amount (₹)</Label>
+                            <Label htmlFor="rechargeAmount">Initial Wallet Recharge (₹)</Label>
                             <Input id="rechargeAmount" type="number" required value={rechargeAmount} onChange={(e) => setRechargeAmount(e.target.value)} min="10" />
                         </div>
                         <Button type="submit" className="w-full">
-                            Create account
+                            Proceed to Payment
                         </Button>
                     </div>
                 </form>
@@ -94,7 +102,6 @@ export default function RegisterPage() {
                 </div>
             </CardContent>
         </Card>
-      </main>
-    </div>
-  );
+    );
 }
+
