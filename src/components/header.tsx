@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { Menu, ChevronDown, Wallet } from 'lucide-react';
+import { Menu, ChevronDown, Wallet, MessageSquare } from 'lucide-react';
 import { Logo } from './logo';
 import { useAuth } from '@/context/auth-context';
 import {
@@ -20,8 +20,8 @@ import { useRouter } from 'next/navigation';
 
 const mainNavLinks = [
   { href: '/properties', label: 'Properties' },
-  { href: '/services', label: 'Services' },
-  { href: '/generate-description', label: 'AI Tool' },
+  { href: '/messages', label: 'Messages' },
+  { href: '/users', label: 'Users' },
   { href: '/register-property', label: 'Register Property' },
 ];
 
@@ -29,6 +29,7 @@ const moreNavLinks = [
     { href: '/development', label: 'Development' },
     { href: '/partners', label: 'Partners' },
     { href: '/careers', label: 'Careers' },
+    { href: '/generate-description', label: 'AI Tool' },
 ];
 
 const allNavLinks = [...mainNavLinks, ...moreNavLinks];
@@ -107,6 +108,10 @@ export function Header() {
         </div>
         <div className="flex items-center gap-2">
             {user ? (
+                <>
+                <Button variant="ghost" size="icon" asChild>
+                    <Link href="/messages"><MessageSquare /></Link>
+                </Button>
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
@@ -135,11 +140,19 @@ export function Header() {
                             </Link>
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
+                         <DropdownMenuItem asChild className="cursor-pointer">
+                           <Link href="/agent/inbox">
+                                <MessageSquare className="mr-2 h-4 w-4" />
+                                <span>Agent Inbox</span>
+                            </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
                         <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer">
                             Sign out
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
+                </>
             ) : (
                 <>
                     <Button variant="ghost" asChild>

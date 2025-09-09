@@ -2,7 +2,7 @@
 
 import { ref, set, get, child, push, update, remove, query, orderByChild, equalTo, startAt, endAt, onValue } from 'firebase/database';
 import { db } from './firebase';
-import type { Property, Service, Partner, JobOpening, NewProperty, PropertyType, ServiceQuery, Inquiry, ChatMessage } from './types';
+import type { Property, Service, Partner, JobOpening, NewProperty, PropertyType, ServiceQuery, Inquiry, ChatMessage, Conversation, ConversationParticipant } from './types';
 import { User } from '@/context/auth-context';
 
 // --- Data for Seeding ---
@@ -192,7 +192,7 @@ export async function createInquiry(userId: string, propertyId: string, initialM
         messages: {
             [initialMessageId]: {
                 id: initialMessageId,
-                inquiryId,
+                conversationId: inquiryId,
                 senderId: userId,
                 text: initialMessage,
                 timestamp: Date.now(),
@@ -205,25 +205,33 @@ export async function createInquiry(userId: string, propertyId: string, initialM
     return inquiryId;
 }
 
-export async function sendChatMessage(inquiryId: string, senderId: string, text: string): Promise<string> {
-    const messagesRef = ref(db, `inquiries/${inquiryId}/messages`);
+export async function sendChatMessage(conversationId: string, senderId: string, text: string): Promise<string> {
+    const messagesRef = ref(db, `conversations/${conversationId}/messages`);
     const newMessageRef = push(messagesRef);
     const messageId = newMessageRef.key!;
     
     const newMessage: ChatMessage = {
         id: messageId,
-        inquiryId,
+        conversationId,
         senderId,
         text,
         timestamp: Date.now(),
     };
     
     await set(newMessageRef, newMessage);
+
+    // Also update the conversation's last message and timestamp
+    const conversationRef = ref(db, `conversations/${conversationId}`);
+    await update(conversationRef, {
+        lastMessage: newMessage,
+        updatedAt: Date.now(),
+    });
+
     return messageId;
 }
 
-export function listenToChatMessages(inquiryId: string, callback: (messages: ChatMessage[]) => void) {
-    const messagesRef = ref(db, `inquiries/${inquiryId}/messages`);
+export function listenToChatMessages(conversationId: string, callback: (messages: ChatMessage[]) => void) {
+    const messagesRef = ref(db, `conversations/${conversationId}/messages`);
     const messagesQuery = query(messagesRef, orderByChild('timestamp'));
     
     const unsubscribe = onValue(messagesQuery, (snapshot) => {
@@ -295,6 +303,68 @@ export async function getAllInquiries(): Promise<(Inquiry & { propertyTitle?: st
     );
 
     return enrichedInquiries.sort((a, b) => b.createdAt - a.createdAt);
+}
+
+
+// --- User-to-User Conversations ---
+
+export async function getAllUsers(currentUserId: string): Promise<User[]> {
+    const usersSnapshot = await get(child(dbRef, 'users'));
+    if (!usersSnapshot.exists()) {
+        return [];
+    }
+    const allUsers: User[] = Object.values(usersSnapshot.val());
+    // Filter out the current user from the list
+    return allUsers.filter(user => user.uid !== currentUserId);
+}
+
+export async function startOrGetConversation(user1: ConversationParticipant, user2: ConversationParticipant): Promise<string> {
+    const participantIds = [user1.uid, user2.uid].sort();
+    const conversationId = participantIds.join('-');
+
+    const conversationRef = ref(db, `conversations/${conversationId}`);
+    const snapshot = await get(conversationRef);
+
+    if (!snapshot.exists()) {
+        // Create a new conversation
+        const newConversation: Conversation = {
+            id: conversationId,
+            participantIds,
+            participants: [user1, user2],
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+            lastMessage: null,
+        };
+        await set(conversationRef, newConversation);
+    }
+
+    return conversationId;
+}
+
+export async function getConversationById(conversationId: string): Promise<Conversation | null> {
+    const conversationRef = ref(db, `conversations/${conversationId}`);
+    const snapshot = await get(conversationRef);
+    return snapshot.exists() ? snapshot.val() as Conversation : null;
+}
+
+export async function getUserConversations(userId: string): Promise<Conversation[]> {
+    const conversationsRef = ref(db, 'conversations');
+    const q = query(conversationsRef, orderByChild('updatedAt'));
+    const snapshot = await get(q);
+
+    if (!snapshot.exists()) {
+        return [];
+    }
+
+    const allConversations: Conversation[] = Object.values(snapshot.val());
+    
+    // Filter conversations where the current user is a participant
+    const userConversations = allConversations.filter(convo => 
+        convo.participantIds.includes(userId)
+    );
+
+    // Sort by most recently updated
+    return userConversations.reverse();
 }
 
 

@@ -12,6 +12,7 @@ import ChatWindow from '@/components/chat-window';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { Inbox, MessageSquare } from 'lucide-react';
+import AgentChatWindow from '@/components/agent-chat-window';
 
 interface FullInquiry extends Inquiry {
     propertyTitle?: string;
@@ -61,7 +62,7 @@ export default function AgentInboxPage() {
                         <div className="grid grid-cols-1 md:grid-cols-3 h-full">
                             <div className="md:col-span-1 border-r h-full flex flex-col">
                                 <CardHeader>
-                                    <CardTitle>All Conversations</CardTitle>
+                                    <CardTitle>All Inquiries</CardTitle>
                                 </CardHeader>
                                 <ScrollArea className="flex-1">
                                     <CardContent className="p-0">
@@ -102,13 +103,7 @@ export default function AgentInboxPage() {
                             <div className="md:col-span-2 h-full flex flex-col items-center justify-center">
                                 {selectedInquiry ? (
                                      <div className="w-full h-full flex flex-col">
-                                        <div className="p-4 border-b">
-                                            <h3 className="font-semibold">{selectedInquiry.userName}</h3>
-                                            <p className="text-sm text-muted-foreground">{selectedInquiry.propertyTitle}</p>
-                                        </div>
-                                        <div className="p-4 flex-1 overflow-y-auto">
-                                             <ChatWindow key={selectedInquiry.id} inquiryId={selectedInquiry.id} />
-                                        </div>
+                                        <AgentChatWindow key={selectedInquiry.id} inquiryId={selectedInquiry.id} />
                                     </div>
                                 ) : (
                                     <div className="text-center text-muted-foreground">
@@ -122,38 +117,6 @@ export default function AgentInboxPage() {
                 </div>
             </main>
             <Footer />
-        </div>
-    );
-}
-
-// We will render the client-side chat window inside the agent inbox.
-// The existing ChatWindow has been designed to be portable.
-// For this prototype, we'll make it so it appears inline for the agent, not as a popup.
-
-function AgentChatInterface({ inquiry, onClose }: { inquiry: FullInquiry, onClose: () => void }) {
-    const { user } = useAuth(); // Agent's identity
-    const [messages, setMessages] = useState<ChatMessage[]>([]);
-    
-    // This is a placeholder for where chat logic would go.
-    // The existing ChatWindow can be adapted and used here.
-
-    return (
-        <div className="flex flex-col h-full">
-            <CardHeader className="flex flex-row items-center justify-between p-4 border-b">
-                <div>
-                    <CardTitle className="text-lg">{inquiry.userName}</CardTitle>
-                    <p className="text-sm text-muted-foreground">{inquiry.propertyTitle}</p>
-                </div>
-                 <button onClick={onClose} className="text-muted-foreground hover:text-foreground">&times;</button>
-            </CardHeader>
-            <CardContent className="flex-1 p-4 overflow-y-auto">
-                {/* Chat messages would be rendered here */}
-                 <p className="text-center text-muted-foreground">Chat history will appear here.</p>
-            </CardContent>
-            <div className="p-4 border-t">
-                {/* Chat input form would go here */}
-                <p className="text-center text-muted-foreground">Agent chat input</p>
-            </div>
         </div>
     );
 }

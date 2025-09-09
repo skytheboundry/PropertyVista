@@ -1,6 +1,6 @@
 
-
 import type { LucideIcon } from 'lucide-react';
+import type { User as AuthUser } from '@/context/auth-context';
 
 export type PropertyType = 'House' | 'Apartment' | 'Condo' | 'Land';
 export type ListingType = 'Sale' | 'Rent';
@@ -85,8 +85,8 @@ export interface RechargeFormData {
 
 export interface ChatMessage {
   id: string;
-  inquiryId: string;
-  senderId: string; // 'agent' or user's UID
+  conversationId: string;
+  senderId: string; 
   text: string;
   timestamp: number;
 }
@@ -97,4 +97,19 @@ export interface Inquiry {
   propertyId: string;
   createdAt: number;
   messages: { [messageId: string]: ChatMessage };
+}
+
+export interface ConversationParticipant {
+    uid: string;
+    displayName: string | null;
+    photoURL: string | null;
+}
+
+export interface Conversation {
+    id: string;
+    participantIds: string[];
+    participants: ConversationParticipant[];
+    lastMessage: ChatMessage | null;
+    createdAt: number;
+    updatedAt: number;
 }
