@@ -7,28 +7,58 @@ import { Footer } from '@/components/footer';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, LocateFixed } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Search, LocateFixed, Loader2 } from 'lucide-react';
+import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useRouter } from 'next/navigation';
 
 export default function MapPage() {
   const [location, setLocation] = useState<{ latitude: number; longitude: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
   const { toast } = useToast();
+  const router = useRouter();
 
   const handleLocationRequest = () => {
+    setLoading(true);
+    setError(null);
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
-        (position) => {
-          setLocation({
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude,
-          });
-          toast({
-            title: 'Location Found',
-            description: 'Your location has been updated on the map.',
-          });
+        async (position) => {
+          const { latitude, longitude } = position.coords;
+          setLocation({ latitude, longitude });
+          
+          try {
+            // Using a free reverse geocoding API
+            const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+            const data = await response.json();
+            
+            const city = data.address.city || data.address.town || data.address.village || '';
+            
+            if (city) {
+                toast({
+                    title: 'Location Found',
+                    description: `Searching for properties in ${city}.`,
+                });
+                router.push(`/properties?location=${encodeURIComponent(city)}`);
+            } else {
+                 toast({
+                    variant: 'destructive',
+                    title: 'Could Not Find City',
+                    description: 'We were unable to determine your city from your location.',
+                });
+            }
+
+          } catch (apiError) {
+             toast({
+                variant: 'destructive',
+                title: 'Could Not Fetch Location Details',
+                description: 'There was an error finding details for your location.',
+            });
+          } finally {
+            setLoading(false);
+          }
         },
         (err) => {
           setError(err.message);
@@ -37,10 +67,12 @@ export default function MapPage() {
             title: 'Location Access Denied',
             description: 'Please enable location permissions in your browser settings.',
           });
+          setLoading(false);
         }
       );
     } else {
       setError('Geolocation is not supported by this browser.');
+      setLoading(false);
     }
   };
 
@@ -71,8 +103,12 @@ export default function MapPage() {
                                     <Search className="h-5 w-5" />
                                 </Button>
                             </div>
-                            <Button onClick={handleLocationRequest} variant="secondary" className="w-full h-12 rounded-full">
-                                <LocateFixed className="mr-2" />
+                            <Button onClick={handleLocationRequest} variant="secondary" className="w-full h-12 rounded-full" disabled={loading}>
+                                {loading ? (
+                                    <Loader2 className="mr-2 animate-spin" />
+                                ) : (
+                                    <LocateFixed className="mr-2" />
+                                )}
                                 Use My Current Location
                             </Button>
                         </div>
@@ -87,9 +123,9 @@ export default function MapPage() {
             )}
             {location && !error && (
                 <Alert className="mt-4">
-                    <AlertTitle>Location</AlertTitle>
+                    <AlertTitle>Your Current Location</AlertTitle>
                     <AlertDescription>
-                        Latitude: {location.latitude}, Longitude: {location.longitude}
+                        Latitude: {location.latitude.toFixed(4)}, Longitude: {location.longitude.toFixed(4)}
                     </AlertDescription>
                 </Alert>
             )}
