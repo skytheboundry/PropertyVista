@@ -45,9 +45,11 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-14 items-center justify-between">
-        <div className="flex items-center">
-          <div className="md:hidden mr-2">
+      <div className="flex h-14 items-center justify-center gap-6 px-4">
+        <div className="mr-4 hidden md:flex">
+          <Logo />
+        </div>
+        <div className="md:hidden">
             <Sheet>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon">
@@ -72,13 +74,8 @@ export function Header() {
                 </nav>
               </SheetContent>
             </Sheet>
-          </div>
-          <div className="hidden md:flex">
-             <Logo />
-          </div>
         </div>
-
-        <nav className="hidden md:flex items-center gap-4 text-sm lg:gap-6">
+        <nav className="hidden items-center gap-4 text-sm md:flex lg:gap-6">
             {navLinks.map((link) => (
             <Link
                 key={link.href}
@@ -89,7 +86,6 @@ export function Header() {
             </Link>
             ))}
         </nav>
-
         <div className="flex items-center gap-2">
             {user ? (
                 <DropdownMenu>

@@ -6,7 +6,7 @@ import { Logo } from './logo';
 export function Footer() {
   return (
     <footer className="bg-secondary text-secondary-foreground">
-      <div className="container py-12">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 gap-8 text-center md:grid-cols-5 md:text-left">
           <div className="md:col-span-2">
             <div className="flex justify-center md:justify-start">
