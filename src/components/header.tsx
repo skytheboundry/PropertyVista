@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { Menu, ChevronDown } from 'lucide-react';
+import { Menu, ChevronDown, Wallet } from 'lucide-react';
 import { Logo } from './logo';
 import { useAuth } from '@/context/auth-context';
 import {
@@ -127,7 +127,12 @@ export function Header() {
                             </div>
                         </DropdownMenuLabel>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={handleSignOut}>
+                        <DropdownMenuItem className="cursor-pointer focus:bg-transparent">
+                            <Wallet className="mr-2 h-4 w-4" />
+                            <span>Wallet: ₹{user.walletBalance.toFixed(2)}</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer">
                             Sign out
                         </DropdownMenuItem>
                     </DropdownMenuContent>
