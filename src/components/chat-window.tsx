@@ -58,6 +58,11 @@ export default function ChatWindow({ inquiryId, onClose }: ChatWindowProps) {
 
   const isAgentView = !onClose;
 
+  // Determine who the current user of the chat window is.
+  // In the agent view, the current chatter is the 'agent'.
+  // In the user view, it's the logged-in user's UID.
+  const currentChatterId = isAgentView ? 'agent' : user?.uid;
+
   const chatUi = (
     <div className={cn("w-full flex flex-col", isAgentView ? "h-full" : "h-[60vh] w-96")}>
       {!isAgentView && (
@@ -71,43 +76,44 @@ export default function ChatWindow({ inquiryId, onClose }: ChatWindowProps) {
       <CardContent className="p-0 flex-1 overflow-hidden">
         <ScrollArea className="h-full" viewportRef={viewportRef}>
           <div className="p-4 space-y-4">
-            {messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={cn(
-                  'flex items-end gap-2',
-                  msg.senderId === user?.uid || (isAgentView && msg.senderId === 'agent')
-                    ? 'justify-end'
-                    : 'justify-start'
-                )}
-              >
-                {/* Avatar for receiver */}
-                {!(msg.senderId === user?.uid || (isAgentView && msg.senderId === 'agent')) && (
-                  <Avatar className="h-8 w-8">
-                     <AvatarFallback>{getSenderInitials(msg.senderId)}</AvatarFallback>
-                  </Avatar>
-                )}
-                
-                {/* Message bubble */}
+            {messages.map((msg) => {
+              const isSender = msg.senderId === currentChatterId;
+              return (
                 <div
+                  key={msg.id}
                   className={cn(
-                    'max-w-[75%] rounded-lg p-3 text-sm',
-                    msg.senderId === user?.uid || (isAgentView && msg.senderId === 'agent')
-                      ? 'bg-primary text-primary-foreground'
-                      : 'bg-muted'
+                    'flex items-end gap-2',
+                    isSender ? 'justify-end' : 'justify-start'
                   )}
                 >
-                  <p>{msg.text}</p>
+                  {/* Avatar for receiver */}
+                  {!isSender && (
+                    <Avatar className="h-8 w-8">
+                      <AvatarFallback>{getSenderInitials(msg.senderId)}</AvatarFallback>
+                    </Avatar>
+                  )}
+                  
+                  {/* Message bubble */}
+                  <div
+                    className={cn(
+                      'max-w-[75%] rounded-lg p-3 text-sm',
+                      isSender
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-muted'
+                    )}
+                  >
+                    <p>{msg.text}</p>
+                  </div>
+                  
+                  {/* Avatar for sender */}
+                  {isSender && (
+                    <Avatar className="h-8 w-8">
+                      <AvatarFallback>{getSenderInitials(msg.senderId)}</AvatarFallback>
+                    </Avatar>
+                  )}
                 </div>
-                
-                {/* Avatar for sender */}
-                {(msg.senderId === user?.uid || (isAgentView && msg.senderId === 'agent')) && (
-                  <Avatar className="h-8 w-8">
-                     <AvatarFallback>{getSenderInitials(msg.senderId)}</AvatarFallback>
-                  </Avatar>
-                )}
-              </div>
-            ))}
+              );
+            })}
           </div>
         </ScrollArea>
       </CardContent>
