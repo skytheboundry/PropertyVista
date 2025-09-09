@@ -349,8 +349,7 @@ export async function getConversationById(conversationId: string): Promise<Conve
 
 export async function getUserConversations(userId: string): Promise<Conversation[]> {
     const conversationsRef = ref(db, 'conversations');
-    const q = query(conversationsRef, orderByChild('updatedAt'));
-    const snapshot = await get(q);
+    const snapshot = await get(conversationsRef);
 
     if (!snapshot.exists()) {
         return [];
@@ -364,7 +363,7 @@ export async function getUserConversations(userId: string): Promise<Conversation
     );
 
     // Sort by most recently updated
-    return userConversations.reverse();
+    return userConversations.sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
 
