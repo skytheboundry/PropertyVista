@@ -22,18 +22,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        const userDoc = await getDoc(doc(db, 'users', user.uid));
-        if (userDoc.exists()) {
-          setUser({ ...user, ...userDoc.data() });
-        } else {
-          setUser(user);
-        }
-      } else {
-        setUser(null);
-      }
-      setLoading(false);
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+        setUser(user);
+        setLoading(false);
     });
 
     return () => unsubscribe();
@@ -47,11 +38,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       displayName,
       email,
     });
-    setUser({ ...user, displayName });
+    const userDoc = await getDoc(doc(db, 'users', user.uid));
+    if (userDoc.exists()) {
+        setUser({ ...user, ...userDoc.data() });
+    } else {
+        setUser(user);
+    }
   };
 
   const signIn = async (email: string, password: string) => {
-    await signInWithEmailAndPassword(auth, email, password);
+    const userCredential = await signInWithEmailAndPassword(auth, email, password);
+    const user = userCredential.user;
+    const userDoc = await getDoc(doc(db, 'users', user.uid));
+    if (userDoc.exists()) {
+        setUser({ ...user, ...userDoc.data() });
+    } else {
+        setUser(user);
+    }
   };
 
   const signOut = async () => {
