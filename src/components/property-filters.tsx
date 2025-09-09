@@ -13,7 +13,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Search } from 'lucide-react';
-import { Card } from './ui/card';
+import { Card } from '@/components/ui/card';
 import type { PropertyType } from '@/lib/types';
 
 interface PropertyFiltersProps {
