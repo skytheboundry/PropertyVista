@@ -21,7 +21,6 @@ import { useRouter } from 'next/navigation';
 const mainNavLinks = [
   { href: '/properties', label: 'Properties' },
   { href: '/messages', label: 'Messages' },
-  { href: '/users', label: 'Users' },
   { href: '/register-property', label: 'Register Property' },
 ];
 

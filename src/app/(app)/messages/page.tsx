@@ -66,11 +66,6 @@ export default function MessagesPage() {
                             ) : conversations.length === 0 ? (
                                 <div className="text-center py-10">
                                     <p className="text-muted-foreground mb-4">You have no messages.</p>
-                                    <Button asChild>
-                                        <Link href="/users">
-                                            <Users className="mr-2" /> Start a new conversation
-                                        </Link>
-                                    </Button>
                                 </div>
                             ) : (
                                 <ul className="divide-y">
