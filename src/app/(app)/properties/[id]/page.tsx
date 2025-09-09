@@ -30,7 +30,9 @@ const currencySymbols: Record<Currency, string> = {
     INR: '₹',
 };
 
-export default function PropertyDetailPage({ params: { id } }: { params: { id: string } }) {
+export default function PropertyDetailPage() {
+  const params = useParams();
+  const id = params.id as string;
   const [property, setProperty] = useState<Property | null>(null);
   const [loading, setLoading] = useState(true);
   const [isChatOpen, setIsChatOpen] = useState(false);
@@ -40,14 +42,16 @@ export default function PropertyDetailPage({ params: { id } }: { params: { id: s
   useEffect(() => {
     async function fetchData() {
         setLoading(true);
-        const prop = await getPropertyById(id);
-        if (prop) {
-            setProperty(prop as Property);
-            // Check if an inquiry already exists
-            if (user) {
-                const existingInquiry = await getInquiry(user.uid, id);
-                if (existingInquiry) {
-                    setInquiryId(existingInquiry.id);
+        if (id) {
+            const prop = await getPropertyById(id);
+            if (prop) {
+                setProperty(prop as Property);
+                // Check if an inquiry already exists
+                if (user) {
+                    const existingInquiry = await getInquiry(user.uid, id);
+                    if (existingInquiry) {
+                        setInquiryId(existingInquiry.id);
+                    }
                 }
             }
         }
