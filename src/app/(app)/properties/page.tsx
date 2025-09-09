@@ -25,6 +25,11 @@ function PropertiesContent() {
     propertyType: (searchParams.get('type') as PropertyType | 'All') || 'All',
     priceRange: searchParams.get('price') || 'All',
   });
+  const [randomImageId, setRandomImageId] = useState<number | null>(null);
+
+  useEffect(() => {
+    setRandomImageId(Math.floor(Math.random() * 1000));
+  }, []);
 
   const observer = useRef<IntersectionObserver>();
 
@@ -91,13 +96,15 @@ function PropertiesContent() {
   return (
     <main className="flex-1 bg-secondary">
        <section className="relative w-full py-20">
-          <Image
-            src="https://picsum.photos/1800/400"
-            alt="Properties background"
-            data-ai-hint="cityscape buildings"
-            fill
-            className="object-cover"
-          />
+          {randomImageId !== null && (
+            <Image
+              src={`https://picsum.photos/1800/400?random=${randomImageId}`}
+              alt="Properties background"
+              data-ai-hint="cityscape buildings"
+              fill
+              className="object-cover"
+            />
+          )}
           <div className="absolute inset-0 bg-black/60" />
           <div className="relative z-10 container mx-auto">
             <div className="text-center text-white">
