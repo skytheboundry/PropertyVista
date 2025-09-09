@@ -70,15 +70,11 @@ const dbRef = ref(db);
 export async function addProperty(propertyData: NewProperty): Promise<string> {
     const propertiesRef = ref(db, 'properties');
     const newPropertyRef = push(propertiesRef);
-    await set(newPropertyRef, {
+    const newPropertyData = {
         ...propertyData,
         id: newPropertyRef.key,
-        images: [
-            'https://picsum.photos/800/600?random=22',
-            'https://picsum.photos/800/600?random=23',
-            'https://picsum.photos/800/600?random=24',
-        ],
-    });
+    };
+    await set(newPropertyRef, newPropertyData);
     return newPropertyRef.key!;
 }
 

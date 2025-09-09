@@ -1,3 +1,4 @@
+
 import type { LucideIcon } from 'lucide-react';
 
 export type PropertyType = 'House' | 'Apartment' | 'Condo' | 'Land';
@@ -52,5 +53,5 @@ export interface NewProperty {
     listingType: ListingType;
     keyFeatures: string[];
     contactNumber: string;
-    // images will be handled separately
+    images: string[];
 }

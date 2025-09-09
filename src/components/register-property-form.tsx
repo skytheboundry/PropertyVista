@@ -35,6 +35,15 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
+const fileToDataUrl = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+};
+
 export default function RegisterPropertyForm() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
@@ -70,19 +79,21 @@ export default function RegisterPropertyForm() {
 
     setIsLoading(true);
 
-    const propertyData: NewProperty = {
-      ...values,
-      userId: user.uid,
-      keyFeatures: values.keyFeatures.split(',').map(s => s.trim())
-    };
-
     try {
-        const token = await user.getIdToken();
+        const imageFiles = Array.from(values.images as FileList);
+        const imageUrls = await Promise.all(imageFiles.map(fileToDataUrl));
+
+        const propertyData: NewProperty = {
+          ...values,
+          userId: user.uid,
+          keyFeatures: values.keyFeatures.split(',').map(s => s.trim()),
+          images: imageUrls,
+        };
+
         const response = await fetch('/api/properties', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`,
             },
             body: JSON.stringify(propertyData),
         });
