@@ -1,0 +1,133 @@
+import type { Property } from './types';
+
+const properties: Property[] = [
+  {
+    id: '1',
+    title: 'Modern Downtown Loft',
+    price: 1200000,
+    address: '123 Main St, Metro City',
+    city: 'Metro City',
+    bedrooms: 2,
+    bathrooms: 2,
+    area: 1500,
+    type: 'Apartment',
+    images: [
+      'https://picsum.photos/800/600?random=1',
+      'https://picsum.photos/800/600?random=2',
+      'https://picsum.photos/800/600?random=3',
+    ],
+    description:
+      'Stunning modern loft in the heart of the city. Features an open floor plan, high ceilings, and breathtaking city views. Fully renovated with high-end finishes and smart home technology.',
+    keyFeatures: ['Open floor plan', 'City views', 'Smart home'],
+  },
+  {
+    id: '2',
+    title: 'Cozy Suburban House',
+    price: 750000,
+    address: '456 Oak Ave, Suburbia',
+    city: 'Suburbia',
+    bedrooms: 4,
+    bathrooms: 3,
+    area: 2400,
+    type: 'House',
+    images: [
+      'https://picsum.photos/800/600?random=4',
+      'https://picsum.photos/800/600?random=5',
+      'https://picsum.photos/800/600?random=6',
+    ],
+    description:
+      'Charming family home in a quiet, friendly neighborhood. This spacious house features a large backyard with a patio, a newly remodeled kitchen, and a cozy fireplace in the living room.',
+    keyFeatures: ['Large backyard', 'Remodeled kitchen', 'Fireplace'],
+  },
+  {
+    id: '3',
+    title: 'Luxury Beachfront Condo',
+    price: 2500000,
+    address: '789 Ocean Blvd, Vista Beach',
+    city: 'Vista Beach',
+    bedrooms: 3,
+    bathrooms: 3,
+    area: 2000,
+    type: 'Condo',
+    images: [
+      'https://picsum.photos/800/600?random=7',
+      'https://picsum.photos/800/600?random=8',
+      'https://picsum.photos/800/600?random=9',
+    ],
+    description:
+      'Experience luxury living with panoramic ocean views. This exquisite condo offers direct beach access, a private balcony, and access to five-star amenities including a pool and fitness center.',
+    keyFeatures: ['Ocean views', 'Direct beach access', 'Luxury amenities'],
+  },
+  {
+    id: '4',
+    title: 'Spacious Family Residence',
+    price: 890000,
+    address: '101 Pine Ln, Greenfield',
+    city: 'Greenfield',
+    bedrooms: 5,
+    bathrooms: 4,
+    area: 3200,
+    type: 'House',
+    images: [
+      'https://picsum.photos/800/600?random=10',
+      'https://picsum.photos/800/600?random=11',
+      'https://picsum.photos/800/600?random=12',
+    ],
+    description:
+      'An ideal home for a large family, located in a top-rated school district. Boasts a three-car garage, a finished basement with a game room, and a gourmet kitchen perfect for entertaining.',
+    keyFeatures: ['Top school district', 'Three-car garage', 'Gourmet kitchen'],
+  },
+  {
+    id: '5',
+    title: 'Chic Urban Apartment',
+    price: 950000,
+    address: '212 River St, Central City',
+    city: 'Central City',
+    bedrooms: 1,
+    bathrooms: 1,
+    area: 900,
+    type: 'Apartment',
+    images: [
+      'https://picsum.photos/800/600?random=13',
+      'https://picsum.photos/800/600?random=14',
+      'https://picsum.photos/800/600?random=15',
+    ],
+    description:
+      'A stylish and contemporary apartment perfect for a young professional. Located in a vibrant area with cafes and shops, this unit features hardwood floors and a modern, minimalist design.',
+    keyFeatures: ['Hardwood floors', 'Vibrant location', 'Minimalist design'],
+  },
+  {
+    id: '6',
+    title: 'Modern Glass-Wall Condo',
+    price: 1800000,
+    address: '333 Sky Tower, Metro City',
+    city: 'Metro City',
+    bedrooms: 2,
+    bathrooms: 2,
+    area: 1700,
+    type: 'Condo',
+    images: [
+      'https://picsum.photos/800/600?random=16',
+      'https://picsum.photos/800/600?random=17',
+      'https://picsum.photos/800/600?random=18',
+    ],
+    description:
+      'Live in the sky in this stunning condo with floor-to-ceiling glass walls. Enjoy unparalleled 270-degree views of the city skyline. Building includes a rooftop pool and private cinema.',
+    keyFeatures: ['Floor-to-ceiling windows', 'Skyline views', 'Rooftop pool'],
+  },
+];
+
+export async function getProperties(options?: { limit?: number }): Promise<Property[]> {
+  // Simulate network delay
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  if (options?.limit) {
+    return properties.slice(0, options.limit);
+  }
+  return properties;
+}
+
+export async function getPropertyById(id: string): Promise<Property | undefined> {
+  // Simulate network delay
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  return properties.find((p) => p.id === id);
+}

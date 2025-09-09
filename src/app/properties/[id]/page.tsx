@@ -1,0 +1,129 @@
+import Image from 'next/image';
+import { notFound } from 'next/navigation';
+import { BedDouble, Bath, LandPlot, MapPin, CheckCircle } from 'lucide-react';
+import { getPropertyById } from '@/lib/mock-data';
+import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '@/components/ui/carousel';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import ContactForm from '@/components/contact-form';
+import { Card, CardContent } from '@/components/ui/card';
+
+export default async function PropertyDetailPage({ params }: { params: { id: string } }) {
+  const property = await getPropertyById(params.id);
+
+  if (!property) {
+    notFound();
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <Header />
+      <main className="flex-1 bg-secondary">
+        <div className="container py-8 md:py-12">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+            <div className="lg:col-span-2">
+              <Card>
+                <CardContent className="p-4">
+                  <Carousel className="w-full">
+                    <CarouselContent>
+                      {property.images.map((src, index) => (
+                        <CarouselItem key={index}>
+                          <div className="relative h-96 w-full">
+                            <Image
+                              src={src}
+                              alt={`${property.title} - Image ${index + 1}`}
+                              data-ai-hint="house interior"
+                              fill
+                              className="rounded-lg object-cover"
+                            />
+                          </div>
+                        </CarouselItem>
+                      ))}
+                    </CarouselContent>
+                    <CarouselPrevious className="left-4" />
+                    <CarouselNext className="right-4" />
+                  </Carousel>
+                </CardContent>
+              </Card>
+
+              <Card className="mt-8">
+                <CardContent className="p-6">
+                  <Badge>{property.type}</Badge>
+                  <h1 className="mt-4 font-headline text-3xl font-bold md:text-4xl">{property.title}</h1>
+                  <div className="mt-2 flex items-center gap-2 text-muted-foreground">
+                    <MapPin className="h-5 w-5" />
+                    <span>{property.address}</span>
+                  </div>
+                  <p className="mt-4 text-4xl font-bold text-primary">${property.price.toLocaleString()}</p>
+                  
+                  <Separator className="my-6" />
+
+                  <div className="grid grid-cols-2 gap-4 text-lg sm:grid-cols-3">
+                    <div className="flex items-center gap-3">
+                      <BedDouble className="h-8 w-8 text-primary" />
+                      <div>
+                        <p className="font-semibold">{property.bedrooms}</p>
+                        <p className="text-sm text-muted-foreground">Bedrooms</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Bath className="h-8 w-8 text-primary" />
+                      <div>
+                        <p className="font-semibold">{property.bathrooms}</p>
+                        <p className="text-sm text-muted-foreground">Bathrooms</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <LandPlot className="h-8 w-8 text-primary" />
+                      <div>
+                        <p className="font-semibold">{property.area.toLocaleString()}</p>
+                        <p className="text-sm text-muted-foreground">sqft</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <Separator className="my-6" />
+
+                  <div>
+                    <h2 className="text-2xl font-bold">About this property</h2>
+                    <p className="mt-4 text-muted-foreground">{property.description}</p>
+                  </div>
+                  
+                  <Separator className="my-6" />
+
+                  <div>
+                    <h2 className="text-2xl font-bold">Key Features</h2>
+                    <ul className="mt-4 grid grid-cols-1 gap-2 text-muted-foreground sm:grid-cols-2">
+                      {property.keyFeatures.map((feature) => (
+                        <li key={feature} className="flex items-center gap-2">
+                          <CheckCircle className="h-5 w-5 text-green-500" />
+                          <span>{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                </CardContent>
+              </Card>
+            </div>
+
+            <div className="lg:col-span-1">
+              <div className="sticky top-24">
+                <ContactForm />
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}
