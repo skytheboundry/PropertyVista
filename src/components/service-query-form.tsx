@@ -17,7 +17,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { CardDescription, CardHeader, CardTitle } from './ui/card';
+import { DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useAuth } from '@/context/auth-context';
 import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
@@ -61,12 +61,12 @@ export default function ServiceQueryForm({ serviceTitle }: ServiceQueryFormProps
   }
 
   return (
-    <div>
-        <CardHeader>
-            <CardTitle>Request Information</CardTitle>
-            <CardDescription>Fill out the form to learn more about our {serviceTitle} service.</CardDescription>
-        </CardHeader>
-        <div className="px-6 pb-6">
+    <>
+        <DialogHeader>
+            <DialogTitle>Request Information</DialogTitle>
+            <DialogDescription>Fill out the form to learn more about our {serviceTitle} service.</DialogDescription>
+        </DialogHeader>
+        <div className="px-6 pb-6 pt-4">
             <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                 <FormField
@@ -119,6 +119,6 @@ export default function ServiceQueryForm({ serviceTitle }: ServiceQueryFormProps
             </form>
             </Form>
       </div>
-    </div>
+    </>
   );
 }
