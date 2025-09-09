@@ -48,7 +48,7 @@ const fileToDataUrl = (file: File): Promise<string> => {
 export default function RegisterPropertyForm() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
-  const { user } = useAuth();
+  const { user, updateUserBalance } = useAuth();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -75,6 +75,15 @@ export default function RegisterPropertyForm() {
             variant: 'destructive',
             title: 'Authentication Error',
             description: 'You must be logged in to register a property.',
+        });
+        return;
+    }
+
+    if (user.walletBalance < 10) {
+        toast({
+            variant: 'destructive',
+            title: 'Insufficient Balance',
+            description: 'You need at least ₹10 to post a property. Please recharge your wallet.',
         });
         return;
     }
@@ -107,9 +116,12 @@ export default function RegisterPropertyForm() {
         
         const result = await response.json();
 
+        // Deduct balance after successful property creation
+        await updateUserBalance(user.uid, user.walletBalance - 10);
+
         toast({
-            title: 'Payment Successful & Property Listed!',
-            description: `Your property has been successfully listed with ID: ${result.id}`,
+            title: 'Property Listed!',
+            description: `Your property has been successfully listed with ID: ${result.id}. ₹10 has been deducted from your wallet.`,
         });
 
         form.reset();
@@ -386,7 +398,7 @@ export default function RegisterPropertyForm() {
               ) : (
                 <CreditCard className="mr-2 h-4 w-4" />
               )}
-              Pay and Post Listing
+              Post Listing (Cost: ₹10)
             </Button>
           </form>
         </Form>

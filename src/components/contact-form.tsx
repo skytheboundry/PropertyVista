@@ -18,6 +18,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+import { useAuth } from '@/context/auth-context';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -28,23 +29,53 @@ const formSchema = z.object({
 
 export default function ContactForm() {
   const { toast } = useToast();
+  const { user, loading, updateUserBalance } = useAuth();
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: '',
-      email: '',
+      name: user?.displayName || '',
+      email: user?.email || '',
       phone: '',
       message: 'I am interested in this property and would like to request more information.',
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
-    toast({
-      title: 'Payment Successful!',
-      description: 'Your inquiry has been sent. An agent will get back to you shortly.',
-    });
-    form.reset();
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!user) {
+        toast({
+            variant: 'destructive',
+            title: 'Authentication Error',
+            description: 'You must be logged in to contact an agent.',
+        });
+        return;
+    }
+    
+    if (user.walletBalance < 1) {
+        toast({
+            variant: 'destructive',
+            title: 'Insufficient Balance',
+            description: 'You do not have enough balance to contact an agent. Please recharge your wallet.',
+        });
+        return;
+    }
+
+    try {
+        await updateUserBalance(user.uid, user.walletBalance - 1);
+
+        console.log(values);
+        toast({
+        title: 'Enquiry Sent!',
+        description: 'Your inquiry has been sent. An agent will get back to you shortly. ₹1 has been deducted from your wallet.',
+        });
+        form.reset();
+    } catch (error: any) {
+        toast({
+            variant: 'destructive',
+            title: 'Error',
+            description: error.message || 'An unexpected error occurred.',
+        });
+    }
   }
 
   return (
@@ -108,7 +139,7 @@ export default function ContactForm() {
                     </FormItem>
                 )}
                 />
-                <Button type="submit" className="w-full">Pay ₹1 to Contact Agent</Button>
+                <Button type="submit" className="w-full" disabled={loading || !user}>Pay ₹1 to Contact Agent</Button>
             </form>
             </Form>
       </CardContent>
