@@ -6,8 +6,8 @@ import { AuthProvider } from '@/context/auth-context';
 import { seedAllData } from '@/lib/mock-data';
 
 export const metadata: Metadata = {
-  title: 'Property Vista',
-  description: 'Find Your Dream Home with Property Vista',
+  title: 'Vista Property',
+  description: 'Find Your Dream Home with Vista Property',
   icons: {
     icon: null,
   },

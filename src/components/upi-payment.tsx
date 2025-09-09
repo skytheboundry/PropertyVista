@@ -33,7 +33,7 @@ export default function UpiPayment({ formData }: UpiPaymentProps) {
       router.push('/');
       toast({
         title: 'Registration Successful',
-        description: `Welcome to Property Vista! Your wallet has been credited with ₹${rechargeAmount}.`,
+        description: `Welcome to Vista Property! Your wallet has been credited with ₹${rechargeAmount}.`,
       });
     } catch (error: any) {
         toast({
