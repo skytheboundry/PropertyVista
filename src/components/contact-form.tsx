@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -22,6 +23,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { useAuth } from '@/context/auth-context';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from './ui/alert-dialog';
+import { createInquiry, getInquiry } from '@/lib/mock-data';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -32,7 +34,12 @@ const formSchema = z.object({
 
 const CONTACT_COST = 1;
 
-export default function ContactForm() {
+interface ContactFormProps {
+    propertyId: string;
+    onInquirySuccess: (inquiryId: string) => void;
+}
+
+export default function ContactForm({ propertyId, onInquirySuccess }: ContactFormProps) {
   const { toast } = useToast();
   const { user, loading, updateUserBalance } = useAuth();
   const [showRechargeDialog, setShowRechargeDialog] = useState(false);
@@ -57,6 +64,17 @@ export default function ContactForm() {
         });
         return;
     }
+
+    // Check if an inquiry already exists
+    const existingInquiry = await getInquiry(user.uid, propertyId);
+    if (existingInquiry) {
+        onInquirySuccess(existingInquiry.id);
+        toast({
+            title: 'Chat Opened',
+            description: 'You already have an active chat for this property.',
+        });
+        return;
+    }
     
     if (user.walletBalance < CONTACT_COST) {
         setShowRechargeDialog(true);
@@ -65,13 +83,14 @@ export default function ContactForm() {
 
     try {
         await updateUserBalance(user.uid, user.walletBalance - CONTACT_COST);
+        const inquiryId = await createInquiry(user.uid, propertyId, values.message);
 
-        console.log(values);
         toast({
-        title: 'Enquiry Sent!',
-        description: `Your inquiry has been sent. An agent will get back to you shortly. ₹${CONTACT_COST} has been deducted from your wallet.`,
+        title: 'Chat Started!',
+        description: `Your chat has been started. An agent will be with you shortly. ₹${CONTACT_COST} has been deducted from your wallet.`,
         });
         form.reset();
+        onInquirySuccess(inquiryId);
     } catch (error: any) {
         toast({
             variant: 'destructive',

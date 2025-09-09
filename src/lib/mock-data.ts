@@ -1,7 +1,8 @@
 
-import { ref, set, get, child, push, update, remove, query, orderByChild, equalTo, startAt, endAt } from 'firebase/database';
+
+import { ref, set, get, child, push, update, remove, query, orderByChild, equalTo, startAt, endAt, onValue } from 'firebase/database';
 import { db } from './firebase';
-import type { Property, Service, Partner, JobOpening, NewProperty, PropertyType, ServiceQuery } from './types';
+import type { Property, Service, Partner, JobOpening, NewProperty, PropertyType, ServiceQuery, Inquiry, ChatMessage } from './types';
 
 // --- Data for Seeding ---
 const services: Service[] = [
@@ -171,6 +172,88 @@ export async function addServiceQuery(queryData: Omit<ServiceQuery, 'createdAt' 
   };
   await set(newQueryRef, newQueryData);
   return newQueryRef.key!;
+}
+
+// --- Inquiries and Chat ---
+export async function createInquiry(userId: string, propertyId: string, initialMessage: string): Promise<string> {
+    const inquiriesRef = ref(db, 'inquiries');
+    const newInquiryRef = push(inquiriesRef);
+    const inquiryId = newInquiryRef.key!;
+    
+    const initialMessageRef = push(ref(db, `inquiries/${inquiryId}/messages`));
+    const initialMessageId = initialMessageRef.key!;
+
+    const newInquiry: Inquiry = {
+        id: inquiryId,
+        userId,
+        propertyId,
+        createdAt: Date.now(),
+        messages: {
+            [initialMessageId]: {
+                id: initialMessageId,
+                inquiryId,
+                senderId: userId,
+                text: initialMessage,
+                timestamp: Date.now(),
+            }
+        }
+    };
+    
+    await set(newInquiryRef, newInquiry);
+    
+    // Simulate an agent's welcome message
+    setTimeout(() => {
+        sendChatMessage(inquiryId, 'agent', 'Hello! Thank you for your interest. How can I help you today?');
+    }, 2000);
+
+    return inquiryId;
+}
+
+export async function sendChatMessage(inquiryId: string, senderId: string, text: string): Promise<string> {
+    const messagesRef = ref(db, `inquiries/${inquiryId}/messages`);
+    const newMessageRef = push(messagesRef);
+    const messageId = newMessageRef.key!;
+    
+    const newMessage: ChatMessage = {
+        id: messageId,
+        inquiryId,
+        senderId,
+        text,
+        timestamp: Date.now(),
+    };
+    
+    await set(newMessageRef, newMessage);
+    return messageId;
+}
+
+export function listenToChatMessages(inquiryId: string, callback: (messages: ChatMessage[]) => void) {
+    const messagesRef = ref(db, `inquiries/${inquiryId}/messages`);
+    const messagesQuery = query(messagesRef, orderByChild('timestamp'));
+    
+    const unsubscribe = onValue(messagesQuery, (snapshot) => {
+        if (snapshot.exists()) {
+            const messagesData = snapshot.val();
+            const messagesArray = Object.values(messagesData) as ChatMessage[];
+            callback(messagesArray);
+        } else {
+            callback([]);
+        }
+    });
+
+    return unsubscribe;
+}
+
+export async function getInquiry(userId: string, propertyId: string): Promise<Inquiry | null> {
+    const inquiriesRef = ref(db, 'inquiries');
+    const q = query(inquiriesRef, orderByChild('userId'), equalTo(userId));
+    const snapshot = await get(q);
+
+    if (snapshot.exists()) {
+        const inquiries = snapshot.val();
+        const existingInquiry = Object.values(inquiries).find((inq: any) => inq.propertyId === propertyId);
+        return existingInquiry as Inquiry || null;
+    }
+    return null;
 }
 
 

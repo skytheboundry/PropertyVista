@@ -1,8 +1,11 @@
 
+
+'use client';
+
 import Image from 'next/image';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import { BedDouble, Bath, LandPlot, MapPin, CheckCircle } from 'lucide-react';
-import { getPropertyById } from '@/lib/mock-data';
+import { getPropertyById, getInquiry } from '@/lib/mock-data';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import {
@@ -16,21 +19,57 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import ContactForm from '@/components/contact-form';
 import { Card, CardContent } from '@/components/ui/card';
-import type { Currency } from '@/lib/types';
+import type { Currency, Property } from '@/lib/types';
+import { useEffect, useState } from 'react';
+import { useAuth } from '@/context/auth-context';
+import ChatWindow from '@/components/chat-window';
+import { Button } from '@/components/ui/button';
 
 const currencySymbols: Record<Currency, string> = {
     USD: '$',
     INR: '₹',
 };
 
-export default async function PropertyDetailPage({ params: { id } }: { params: { id: string } }) {
-  const property = await getPropertyById(id);
+export default function PropertyDetailPage({ params: { id } }: { params: { id: string } }) {
+  const [property, setProperty] = useState<Property | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [inquiryId, setInquiryId] = useState<string | null>(null);
+  const { user } = useAuth();
+  
+  useEffect(() => {
+    async function fetchData() {
+        setLoading(true);
+        const prop = await getPropertyById(id);
+        if (prop) {
+            setProperty(prop as Property);
+            // Check if an inquiry already exists
+            if (user) {
+                const existingInquiry = await getInquiry(user.uid, id);
+                if (existingInquiry) {
+                    setInquiryId(existingInquiry.id);
+                }
+            }
+        }
+        setLoading(false);
+    }
+    fetchData();
+  }, [id, user]);
+
+  if (loading) {
+      return <div>Loading...</div>;
+  }
 
   if (!property) {
     notFound();
   }
   
   const currencySymbol = currencySymbols[property.currency] || '$';
+
+  const handleInquirySuccess = (newInquiryId: string) => {
+      setInquiryId(newInquiryId);
+      setIsChatOpen(true);
+  };
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -88,8 +127,7 @@ export default async function PropertyDetailPage({ params: { id } }: { params: {
                       <Bath className="h-8 w-8 text-primary" />
                       <div>
                         <p className="font-semibold">{property.bathrooms}</p>
-                        <p className="text-sm text-muted-foreground">Bathrooms</p>
-                      </div>
+                        <p className="text-sm text-muted-foreground">Bathrooms</p>                      </div>
                     </div>
                     <div className="flex items-center gap-3">
                       <LandPlot className="h-8 w-8 text-primary" />
@@ -127,11 +165,22 @@ export default async function PropertyDetailPage({ params: { id } }: { params: {
 
             <div className="lg:col-span-1">
               <div className="sticky top-24">
-                <ContactForm />
+                <ContactForm propertyId={id} onInquirySuccess={handleInquirySuccess} />
+                {inquiryId && !isChatOpen && (
+                    <Button onClick={() => setIsChatOpen(true)} className="w-full mt-4">
+                        Open Chat
+                    </Button>
+                )}
               </div>
             </div>
           </div>
         </div>
+        {isChatOpen && inquiryId && (
+            <ChatWindow 
+                inquiryId={inquiryId} 
+                onClose={() => setIsChatOpen(false)}
+            />
+        )}
       </main>
       <Footer />
     </div>

@@ -1,4 +1,5 @@
 
+
 import type { LucideIcon } from 'lucide-react';
 
 export type PropertyType = 'House' | 'Apartment' | 'Condo' | 'Land';
@@ -80,4 +81,20 @@ export interface ServiceQuery {
 
 export interface RechargeFormData {
     rechargeAmount: number;
+}
+
+export interface ChatMessage {
+  id: string;
+  inquiryId: string;
+  senderId: string; // 'agent' or user's UID
+  text: string;
+  timestamp: number;
+}
+
+export interface Inquiry {
+  id: string;
+  userId: string;
+  propertyId: string;
+  createdAt: number;
+  messages: { [messageId: string]: ChatMessage };
 }
