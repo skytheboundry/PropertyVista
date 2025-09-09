@@ -66,3 +66,14 @@ export interface UserFormData {
     phoneNumber: string;
     rechargeAmount: number;
 }
+
+export interface ServiceQuery {
+    userId: string;
+    serviceTitle: string;
+    name: string;
+    email: string;
+    phone: string;
+    message: string;
+    location: string;
+    createdAt: string;
+}

@@ -1,7 +1,7 @@
 
 import { ref, set, get, child, push, update, remove, query, orderByChild, equalTo, startAt, endAt } from 'firebase/database';
 import { db } from './firebase';
-import type { Property, Service, Partner, JobOpening, NewProperty, PropertyType } from './types';
+import type { Property, Service, Partner, JobOpening, NewProperty, PropertyType, ServiceQuery } from './types';
 
 // --- Data for Seeding ---
 const services: Service[] = [
@@ -155,6 +155,19 @@ export async function deleteProperty(id: string): Promise<void> {
     const propertyRef = ref(db, `properties/${id}`);
     await remove(propertyRef);
 }
+
+// --- Service Queries ---
+export async function addServiceQuery(queryData: Omit<ServiceQuery, 'createdAt' | 'userId'> & { userId: string }): Promise<string> {
+  const queriesRef = ref(db, 'serviceQueries');
+  const newQueryRef = push(queriesRef);
+  const newQueryData: ServiceQuery = {
+    ...queryData,
+    createdAt: new Date().toISOString(),
+  };
+  await set(newQueryRef, newQueryData);
+  return newQueryRef.key!;
+}
+
 
 // --- Global Data Fetching ---
 

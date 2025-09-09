@@ -18,9 +18,10 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { DialogHeader, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { useAuth } from '@/context/auth-context';
 import { Loader2, MapPin } from 'lucide-react';
+import { addServiceQuery } from '@/lib/mock-data';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -87,20 +88,41 @@ export default function ServiceQueryForm({ serviceTitle }: ServiceQueryFormProps
   }, [user, form]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!user) {
+        toast({
+            variant: 'destructive',
+            title: 'Authentication Error',
+            description: 'You must be logged in to submit a query.',
+        });
+        return;
+    }
     setIsLoading(true);
-    // Simulate sending an email or notification
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    setIsLoading(false);
-    
-    console.log('Service Query Submitted:', {
-        ...values,
-        location: location || locationError || 'Not available'
-    });
 
-    toast({
-      title: 'Query Sent!',
-      description: 'Your request has been sent. Our team will get back to you shortly.',
-    });
+    try {
+        await addServiceQuery({
+            ...values,
+            userId: user.uid,
+            serviceTitle,
+            location: location || locationError || 'Not available'
+        });
+
+        toast({
+            title: 'Query Sent!',
+            description: 'Your request has been sent. Our team will get back to you shortly.',
+        });
+        
+        // This is a bit of a hack to close the dialog from within the form
+        document.getElementById('close-dialog-button')?.click();
+
+    } catch (error: any) {
+        toast({
+            variant: 'destructive',
+            title: 'Submission Failed',
+            description: error.message || 'An unexpected error occurred.',
+        });
+    } finally {
+        setIsLoading(false);
+    }
   }
 
   return (
@@ -183,6 +205,7 @@ export default function ServiceQueryForm({ serviceTitle }: ServiceQueryFormProps
             </form>
             </Form>
       </div>
+      <DialogClose id="close-dialog-button" className="hidden" />
     </>
   );
 }
