@@ -202,11 +202,6 @@ export async function createInquiry(userId: string, propertyId: string, initialM
     
     await set(newInquiryRef, newInquiry);
     
-    // Simulate an agent's welcome message
-    setTimeout(() => {
-        sendChatMessage(inquiryId, 'agent', 'Hello! Thank you for your interest. How can I help you today?');
-    }, 2000);
-
     return inquiryId;
 }
 
