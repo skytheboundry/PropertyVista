@@ -37,7 +37,7 @@ function PropertiesContent() {
     fetchProperties(initialFilters);
   }, [searchParams, fetchProperties]);
 
-  const handleFilterChange = (filters: {
+  const handleSearch = (filters: {
     location: string;
     propertyType: PropertyType | 'All';
     priceRange: string;
@@ -58,7 +58,7 @@ function PropertiesContent() {
             </p>
           </div>
           <div className="my-10">
-            <PropertyFilters onFilterChange={handleFilterChange} />
+            <PropertyFilters onSearch={handleSearch} />
           </div>
 
           {loading ? (
