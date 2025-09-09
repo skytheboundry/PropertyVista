@@ -66,7 +66,7 @@ export default async function Home() {
         </section>
 
         <section id="properties" className="py-12 md:py-24">
-          <div className="container">
+          <div className="container mx-auto">
             <h2 className="mb-8 text-center font-headline text-3xl font-bold md:text-4xl">
               Featured Properties
             </h2>
@@ -82,7 +82,7 @@ export default async function Home() {
         </section>
         
         <section id="map" className="bg-secondary py-12 md:py-24">
-          <div className="container">
+          <div className="container mx-auto">
             <h2 className="mb-8 text-center font-headline text-3xl font-bold md:text-4xl">
               Explore Properties on Map
             </h2>
@@ -112,7 +112,7 @@ export default async function Home() {
         </section>
 
         <section id="services" className="py-12 md:py-24">
-          <div className="container">
+          <div className="container mx-auto">
             <h2 className="mb-8 text-center font-headline text-3xl font-bold md:text-4xl">
               Our Services
             </h2>
