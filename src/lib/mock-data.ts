@@ -245,13 +245,13 @@ export function listenToChatMessages(inquiryId: string, callback: (messages: Cha
 
 export async function getInquiry(userId: string, propertyId: string): Promise<Inquiry | null> {
     const inquiriesRef = ref(db, 'inquiries');
-    const q = query(inquiriesRef, orderByChild('userId'), equalTo(userId));
-    const snapshot = await get(q);
+    const snapshot = await get(inquiriesRef);
 
     if (snapshot.exists()) {
         const inquiries = snapshot.val();
-        const existingInquiry = Object.values(inquiries).find((inq: any) => inq.propertyId === propertyId);
-        return existingInquiry as Inquiry || null;
+        const allInquiries = Object.values(inquiries) as Inquiry[];
+        const existingInquiry = allInquiries.find(inq => inq.userId === userId && inq.propertyId === propertyId);
+        return existingInquiry || null;
     }
     return null;
 }
