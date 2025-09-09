@@ -73,6 +73,7 @@ export async function addProperty(propertyData: NewProperty): Promise<string> {
     const newPropertyData = {
         ...propertyData,
         id: newPropertyRef.key,
+        // The images are now passed directly from the form as data URLs
     };
     await set(newPropertyRef, newPropertyData);
     return newPropertyRef.key!;
