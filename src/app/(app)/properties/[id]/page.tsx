@@ -23,8 +23,8 @@ const currencySymbols: Record<Currency, string> = {
     INR: '₹',
 };
 
-export default async function PropertyDetailPage({ params }: { params: { id: string } }) {
-  const property = await getPropertyById(params.id);
+export default async function PropertyDetailPage({ params: { id } }: { params: { id: string } }) {
+  const property = await getPropertyById(id);
 
   if (!property) {
     notFound();
