@@ -8,21 +8,41 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Search, LocateFixed, Loader2 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { useRouter } from 'next/navigation';
 
 export default function MapPage() {
   const [location, setLocation] = useState<{ latitude: number; longitude: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [permissionStatus, setPermissionStatus] = useState<PermissionState | null>(null);
+  const [showPermissionDialog, setShowPermissionDialog] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
+
+  useEffect(() => {
+    // Check for geolocation permission status on load
+    if (navigator.permissions) {
+      navigator.permissions.query({ name: 'geolocation' }).then((status) => {
+        setPermissionStatus(status.state);
+        if (status.state === 'prompt') {
+            setShowPermissionDialog(true);
+        }
+        status.onchange = () => {
+          setPermissionStatus(status.state);
+        };
+      });
+    }
+  }, []);
 
   const handleLocationRequest = () => {
     setLoading(true);
     setError(null);
+    setShowPermissionDialog(false);
+
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         async (position) => {
@@ -72,9 +92,22 @@ export default function MapPage() {
       );
     } else {
       setError('Geolocation is not supported by this browser.');
+      toast({
+        variant: 'destructive',
+        title: 'Unsupported Browser',
+        description: 'Geolocation is not supported by this browser.',
+      });
       setLoading(false);
     }
   };
+
+  const openPermissionDialog = () => {
+      if (permissionStatus === 'denied') {
+          alert("You have previously denied location permissions. Please enable them in your browser settings to use this feature.");
+      } else {
+          setShowPermissionDialog(true);
+      }
+  }
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -103,7 +136,7 @@ export default function MapPage() {
                                     <Search className="h-5 w-5" />
                                 </Button>
                             </div>
-                            <Button onClick={handleLocationRequest} variant="secondary" className="w-full h-12 rounded-full" disabled={loading}>
+                            <Button onClick={permissionStatus === 'granted' ? handleLocationRequest : openPermissionDialog} variant="secondary" className="w-full h-12 rounded-full" disabled={loading}>
                                 {loading ? (
                                     <Loader2 className="mr-2 animate-spin" />
                                 ) : (
@@ -133,6 +166,25 @@ export default function MapPage() {
         </section>
       </main>
       <Footer />
+
+       <AlertDialog open={showPermissionDialog} onOpenChange={setShowPermissionDialog}>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>Enable Location Services</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        To help you find properties nearby, please allow us to access your location. We will only use this information to search for listings in your area.
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                    <AlertDialogCancel onClick={() => setShowPermissionDialog(false)}>
+                        Cancel
+                    </AlertDialogCancel>
+                    <AlertDialogAction onClick={handleLocationRequest}>
+                        Allow Access
+                    </AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
     </div>
   );
 }
