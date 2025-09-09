@@ -22,12 +22,12 @@ export function PropertyCard({ property }: PropertyCardProps) {
               fill
               className="object-cover transition-transform duration-300 group-hover:scale-105"
             />
-            <Badge className="absolute top-3 right-3 bg-accent text-accent-foreground">FOR SALE</Badge>
+            <Badge className="absolute top-3 right-3 bg-accent text-accent-foreground">{ property.listingType === 'Rent' ? 'FOR RENT' : 'FOR SALE'}</Badge>
           </div>
         </CardHeader>
         <CardContent className="p-4">
           <p className="text-2xl font-bold text-primary">
-            ${property.price.toLocaleString()}
+            ${property.price.toLocaleString()} { property.listingType === 'Rent' && <span className="text-lg font-normal text-muted-foreground">/ month</span>}
           </p>
           <CardTitle className="mt-2 truncate text-xl">{property.title}</CardTitle>
           <CardDescription className="mt-1 flex items-center gap-1 text-muted-foreground">

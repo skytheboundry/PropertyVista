@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 
 export type PropertyType = 'House' | 'Apartment' | 'Condo';
+export type ListingType = 'Sale' | 'Rent';
 
 export interface Property {
   id: string;
@@ -12,6 +13,7 @@ export interface Property {
   bathrooms: number;
   area: number; // in sqft
   type: PropertyType;
+  listingType?: ListingType;
   images: string[];
   description: string;
   keyFeatures: string[];

@@ -11,6 +11,7 @@ const properties: Property[] = [
     bathrooms: 2,
     area: 1500,
     type: 'Apartment',
+    listingType: 'Sale',
     images: [
       'https://picsum.photos/800/600?random=1',
       'https://picsum.photos/800/600?random=2',
@@ -23,13 +24,14 @@ const properties: Property[] = [
   {
     id: '2',
     title: 'Cozy Suburban House',
-    price: 750000,
+    price: 3500,
     address: '456 Oak Ave, Suburbia',
     city: 'Suburbia',
     bedrooms: 4,
     bathrooms: 3,
     area: 2400,
     type: 'House',
+    listingType: 'Rent',
     images: [
       'https://picsum.photos/800/600?random=4',
       'https://picsum.photos/800/600?random=5',
@@ -49,6 +51,7 @@ const properties: Property[] = [
     bathrooms: 3,
     area: 2000,
     type: 'Condo',
+    listingType: 'Sale',
     images: [
       'https://picsum.photos/800/600?random=7',
       'https://picsum.photos/800/600?random=8',
@@ -68,6 +71,7 @@ const properties: Property[] = [
     bathrooms: 4,
     area: 3200,
     type: 'House',
+    listingType: 'Sale',
     images: [
       'https://picsum.photos/800/600?random=10',
       'https://picsum.photos/800/600?random=11',
@@ -80,13 +84,14 @@ const properties: Property[] = [
   {
     id: '5',
     title: 'Chic Urban Apartment',
-    price: 950000,
+    price: 4500,
     address: '212 River St, Central City',
     city: 'Central City',
     bedrooms: 1,
     bathrooms: 1,
     area: 900,
     type: 'Apartment',
+    listingType: 'Rent',
     images: [
       'https://picsum.photos/800/600?random=13',
       'https://picsum.photos/800/600?random=14',
@@ -106,6 +111,7 @@ const properties: Property[] = [
     bathrooms: 2,
     area: 1700,
     type: 'Condo',
+    listingType: 'Sale',
     images: [
       'https://picsum.photos/800/600?random=16',
       'https://picsum.photos/800/600?random=17',

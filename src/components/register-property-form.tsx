@@ -12,6 +12,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 
 const formSchema = z.object({
   title: z.string().min(1, 'Title is required'),
@@ -23,6 +24,7 @@ const formSchema = z.object({
   bathrooms: z.coerce.number().min(1, 'Must have at least 1 bathroom'),
   area: z.coerce.number().min(1, 'Area is required'),
   propertyType: z.enum(['House', 'Apartment', 'Condo']),
+  listingType: z.enum(['Sale', 'Rent']),
   keyFeatures: z.string().min(1, 'At least one key feature is required'),
 });
 
@@ -44,6 +46,7 @@ export default function RegisterPropertyForm() {
       bathrooms: 2,
       area: 2000,
       propertyType: 'House',
+      listingType: 'Sale',
       keyFeatures: 'e.g., Garden, Garage, Balcony',
     },
   });
@@ -125,6 +128,41 @@ export default function RegisterPropertyForm() {
                     )}
                 />
             </div>
+
+            <FormField
+              control={form.control}
+              name="listingType"
+              render={({ field }) => (
+                <FormItem className="space-y-3">
+                  <FormLabel>Listing Type</FormLabel>
+                  <FormControl>
+                    <RadioGroup
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                      className="flex space-x-4"
+                    >
+                      <FormItem className="flex items-center space-x-2 space-y-0">
+                        <FormControl>
+                          <RadioGroupItem value="Sale" />
+                        </FormControl>
+                        <FormLabel className="font-normal">
+                          For Sale
+                        </FormLabel>
+                      </FormItem>
+                      <FormItem className="flex items-center space-x-2 space-y-0">
+                        <FormControl>
+                          <RadioGroupItem value="Rent" />
+                        </FormControl>
+                        <FormLabel className="font-normal">
+                          For Rent
+                        </FormLabel>
+                      </FormItem>
+                    </RadioGroup>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
               <FormField
