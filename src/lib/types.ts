@@ -5,6 +5,7 @@ export type ListingType = 'Sale' | 'Rent';
 
 export interface Property {
   id: string;
+  userId: string;
   title: string;
   price: number;
   address: string;
@@ -38,6 +39,7 @@ export interface JobOpening {
 }
 
 export interface NewProperty {
+    userId: string;
     title: string;
     description: string;
     price: number;

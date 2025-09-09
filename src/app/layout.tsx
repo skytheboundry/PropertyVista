@@ -2,17 +2,19 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 import { AuthProvider } from '@/context/auth-context';
+import { seedAllData } from '@/lib/mock-data';
 
 export const metadata: Metadata = {
   title: 'Property Vista',
   description: 'Find Your Dream Home with Property Vista',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  await seedAllData();
   return (
     <html lang="en" className="scroll-smooth">
       <head>

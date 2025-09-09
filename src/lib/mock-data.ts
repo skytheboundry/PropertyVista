@@ -1,130 +1,8 @@
-import { collection, addDoc, getDocs, getDoc, doc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { collection, addDoc, getDocs, getDoc, doc, updateDoc, deleteDoc, query, where, writeBatch } from 'firebase/firestore';
 import { db } from './firebase';
 import type { Property, Service, Partner, JobOpening, NewProperty } from './types';
 
-const properties: Property[] = [
-  {
-    id: '1',
-    title: 'Modern Downtown Loft',
-    price: 1200000,
-    address: '123 Main St, Metro City',
-    city: 'Metro City',
-    bedrooms: 2,
-    bathrooms: 2,
-    area: 1500,
-    type: 'Apartment',
-    listingType: 'Sale',
-    images: [
-      'https://picsum.photos/800/600?random=1',
-      'https://picsum.photos/800/600?random=2',
-      'https://picsum.photos/800/600?random=3',
-    ],
-    description:
-      'Stunning modern loft in the heart of the city. Features an open floor plan, high ceilings, and breathtaking city views. Fully renovated with high-end finishes and smart home technology.',
-    keyFeatures: ['Open floor plan', 'City views', 'Smart home'],
-  },
-  {
-    id: '2',
-    title: 'Cozy Suburban House',
-    price: 3500,
-    address: '456 Oak Ave, Suburbia',
-    city: 'Suburbia',
-    bedrooms: 4,
-    bathrooms: 3,
-    area: 2400,
-    type: 'House',
-    listingType: 'Rent',
-    images: [
-      'https://picsum.photos/800/600?random=4',
-      'https://picsum.photos/800/600?random=5',
-      'https://picsum.photos/800/600?random=6',
-    ],
-    description:
-      'Charming family home in a quiet, friendly neighborhood. This spacious house features a large backyard with a patio, a newly remodeled kitchen, and a cozy fireplace in the living room.',
-    keyFeatures: ['Large backyard', 'Remodeled kitchen', 'Fireplace'],
-  },
-  {
-    id: '3',
-    title: 'Luxury Beachfront Condo',
-    price: 2500000,
-    address: '789 Ocean Blvd, Vista Beach',
-    city: 'Vista Beach',
-    bedrooms: 3,
-    bathrooms: 3,
-    area: 2000,
-    type: 'Condo',
-    listingType: 'Sale',
-    images: [
-      'https://picsum.photos/800/600?random=7',
-      'https://picsum.photos/800/600?random=8',
-      'https://picsum.photos/800/600?random=9',
-    ],
-    description:
-      'Experience luxury living with panoramic ocean views. This exquisite condo offers direct beach access, a private balcony, and access to five-star amenities including a pool and fitness center.',
-    keyFeatures: ['Ocean views', 'Direct beach access', 'Luxury amenities'],
-  },
-  {
-    id: '4',
-    title: 'Spacious Family Residence',
-    price: 890000,
-    address: '101 Pine Ln, Greenfield',
-    city: 'Greenfield',
-    bedrooms: 5,
-    bathrooms: 4,
-    area: 3200,
-    type: 'House',
-    listingType: 'Sale',
-    images: [
-      'https://picsum.photos/800/600?random=10',
-      'https://picsum.photos/800/600?random=11',
-      'https://picsum.photos/800/600?random=12',
-    ],
-    description:
-      'An ideal home for a large family, located in a top-rated school district. Boasts a three-car garage, a finished basement with a game room, and a gourmet kitchen perfect for entertaining.',
-    keyFeatures: ['Top school district', 'Three-car garage', 'Gourmet kitchen'],
-  },
-  {
-    id: '5',
-    title: 'Chic Urban Apartment',
-    price: 4500,
-    address: '212 River St, Central City',
-    city: 'Central City',
-    bedrooms: 1,
-    bathrooms: 1,
-    area: 900,
-    type: 'Apartment',
-    listingType: 'Rent',
-    images: [
-      'https://picsum.photos/800/600?random=13',
-      'https://picsum.photos/800/600?random=14',
-      'https://picsum.photos/800/600?random=15',
-    ],
-    description:
-      'A stylish and contemporary apartment perfect for a young professional. Located in a vibrant area with cafes and shops, this unit features hardwood floors and a modern, minimalist design.',
-    keyFeatures: ['Hardwood floors', 'Vibrant location', 'Minimalist design'],
-  },
-  {
-    id: '6',
-    title: 'Modern Glass-Wall Condo',
-    price: 1800000,
-    address: '333 Sky Tower, Metro City',
-    city: 'Metro City',
-    bedrooms: 2,
-    bathrooms: 2,
-    area: 1700,
-    type: 'Condo',
-    listingType: 'Sale',
-    images: [
-      'https://picsum.photos/800/600?random=16',
-      'https://picsum.photos/800/600?random=17',
-      'https://picsum.photos/800/600?random=18',
-    ],
-    description:
-      'Live in the sky in this stunning condo with floor-to-ceiling glass walls. Enjoy unparalleled 270-degree views of the city skyline. Building includes a rooftop pool and private cinema.',
-    keyFeatures: ['Floor-to-ceiling windows', 'Skyline views', 'Rooftop pool'],
-  },
-];
-
+// --- Data for Seeding ---
 const services: Service[] = [
     {
       title: 'Mortgage Services',
@@ -184,11 +62,11 @@ const jobOpenings: JobOpening[] = [
     },
 ];
 
+
+// --- Properties ---
 const propertiesCollection = collection(db, 'properties');
 
 export async function addProperty(propertyData: NewProperty): Promise<string> {
-  // In a real app, you would handle image uploads to Firebase Storage first
-  // and then save the URLs in the document.
   const docRef = await addDoc(propertiesCollection, {
       ...propertyData,
       images: [
@@ -201,29 +79,26 @@ export async function addProperty(propertyData: NewProperty): Promise<string> {
 }
 
 
-export async function getProperties(options?: { limit?: number }): Promise<Property[]> {
+export async function getProperties(options?: { limit?: number; userId?: string }): Promise<Property[]> {
   try {
-    const querySnapshot = await getDocs(propertiesCollection);
+    let q = query(propertiesCollection);
+    if(options?.userId) {
+      q = query(propertiesCollection, where("userId", "==", options.userId));
+    }
+    
+    const querySnapshot = await getDocs(q);
     const propertiesFromDb = querySnapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data()
     } as Property));
-
-    // For now, combining mock data with DB data.
-    // In a real app, you'd likely only use the database.
-    const combinedProperties = [...properties, ...propertiesFromDb];
     
     if (options?.limit) {
-        return combinedProperties.slice(0, options.limit);
+        return propertiesFromDb.slice(0, options.limit);
     }
-    return combinedProperties;
+    return propertiesFromDb;
   } catch (error) {
       console.error("Error fetching properties from Firestore: ", error);
-      // Fallback to mock data if Firestore fails
-      if (options?.limit) {
-          return properties.slice(0, options.limit);
-      }
-      return properties;
+      return [];
   }
 }
 
@@ -235,12 +110,11 @@ export async function getPropertyById(id: string): Promise<Property | undefined>
       if (docSnap.exists()) {
           return { id: docSnap.id, ...docSnap.data() } as Property;
       } else {
-          // Fallback to mock data if not in DB
-          return properties.find((p) => p.id === id);
+        return undefined;
       }
   } catch (error) {
       console.error("Error fetching property by ID from Firestore: ", error);
-      return properties.find((p) => p.id === id);
+      return undefined;
   }
 }
 
@@ -254,21 +128,42 @@ export async function deleteProperty(id: string): Promise<void> {
     await deleteDoc(docRef);
 }
 
+// --- Global Data Fetching ---
+
+async function seedCollection(collectionName: string, data: any[]) {
+    const collectionRef = collection(db, collectionName);
+    const snapshot = await getDocs(collectionRef);
+    if (snapshot.empty) {
+        console.log(`Seeding '${collectionName}' collection...`);
+        const batch = writeBatch(db);
+        data.forEach(item => {
+            const docRef = doc(collection(db, collectionName));
+            batch.set(docRef, item);
+        });
+        await batch.commit();
+        console.log(`Seeding for '${collectionName}' complete.`);
+    }
+}
+
+export async function seedAllData() {
+    await Promise.all([
+        seedCollection('services', services),
+        seedCollection('partners', partners),
+        seedCollection('jobOpenings', jobOpenings),
+    ]);
+}
 
 export async function getServices(): Promise<Service[]> {
-  // Simulate network delay
-  await new Promise((resolve) => setTimeout(resolve, 500));
-  return services;
+    const querySnapshot = await getDocs(collection(db, 'services'));
+    return querySnapshot.docs.map(doc => doc.data() as Service);
 }
 
 export async function getPartners(): Promise<Partner[]> {
-    // Simulate network delay
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    return partners;
+    const querySnapshot = await getDocs(collection(db, 'partners'));
+    return querySnapshot.docs.map(doc => doc.data() as Partner);
 }
 
 export async function getJobOpenings(): Promise<JobOpening[]> {
-    // Simulate network delay
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    return jobOpenings;
+    const querySnapshot = await getDocs(collection(db, 'jobOpenings'));
+    return querySnapshot.docs.map(doc => doc.data() as JobOpening);
 }

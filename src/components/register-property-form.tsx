@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 import type { NewProperty } from '@/lib/types';
+import { useAuth } from '@/context/auth-context';
 
 const formSchema = z.object({
   title: z.string().min(1, 'Title is required'),
@@ -36,6 +37,7 @@ type FormValues = z.infer<typeof formSchema>;
 export default function RegisterPropertyForm() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const { user } = useAuth();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -56,18 +58,29 @@ export default function RegisterPropertyForm() {
   });
 
   const onSubmit = async (values: FormValues) => {
+    if (!user) {
+        toast({
+            variant: 'destructive',
+            title: 'Authentication Error',
+            description: 'You must be logged in to register a property.',
+        });
+        return;
+    }
+
     setIsLoading(true);
 
-    const propertyData: NewProperty = {
+    const propertyData: Omit<NewProperty, 'userId'> = {
       ...values,
       keyFeatures: values.keyFeatures.split(',').map(s => s.trim())
     };
 
     try {
+        const token = await user.getIdToken();
         const response = await fetch('/api/properties', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`,
             },
             body: JSON.stringify(propertyData),
         });
@@ -226,7 +239,7 @@ export default function RegisterPropertyForm() {
                 name="price"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Price (₹)</FormLabel>
+                    <FormLabel>Price ($)</FormLabel>
                     <FormControl>
                       <Input type="number" {...field} />
                     </FormControl>
@@ -331,13 +344,13 @@ export default function RegisterPropertyForm() {
                 />
             </div>
 
-            <Button type="submit" disabled={isLoading} className="w-full">
+            <Button type="submit" disabled={isLoading || !user} className="w-full">
               {isLoading ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
                 <CreditCard className="mr-2 h-4 w-4" />
               )}
-              Pay ₹10 and Post
+              Pay $10 and Post
             </Button>
           </form>
         </Form>
