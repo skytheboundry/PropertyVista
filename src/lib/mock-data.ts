@@ -69,11 +69,13 @@ const propertiesCollection = collection(db, 'properties');
 export async function addProperty(propertyData: NewProperty): Promise<string> {
   const docRef = await addDoc(propertiesCollection, {
       ...propertyData,
+      // The form sends a FileList which we can't serialize, so we replace with placeholders.
+      // In a real app, this would be an upload to a storage bucket.
       images: [
-        'https://picsum.photos/800/600?random=19',
-        'https://picsum.photos/800/600?random=20',
-        'https://picsum.photos/800/600?random=21',
-      ], // Placeholder images
+        'https://picsum.photos/800/600?random=22',
+        'https://picsum.photos/800/600?random=23',
+        'https://picsum.photos/800/600?random=24',
+      ],
   });
   return docRef.id;
 }
