@@ -5,9 +5,9 @@ import { Menu, HomeIcon } from 'lucide-react';
 import { Logo } from './logo';
 
 const navLinks = [
-  { href: '#properties', label: 'Properties' },
-  { href: '#map', label: 'Map' },
-  { href: '#services', label: 'Services' },
+  { href: '/properties', label: 'Properties' },
+  { href: '/map', label: 'Map' },
+  { href: '/services', label: 'Services' },
   { href: '/generate-description', label: 'AI Tool' },
 ];
 
@@ -62,4 +62,3 @@ export function Header() {
     </header>
   );
 }
-
