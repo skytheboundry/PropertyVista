@@ -9,6 +9,7 @@ const navLinks = [
   { href: '/map', label: 'Map' },
   { href: '/services', label: 'Services' },
   { href: '/development', label: 'Development' },
+  { href: '/partners', label: 'Partners' },
   { href: '/careers', label: 'Careers' },
   { href: '/generate-description', label: 'AI Tool' },
 ];
