@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { Loader2, CreditCard } from 'lucide-react';
+import { Loader2, CreditCard, Upload } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -20,12 +20,14 @@ const formSchema = z.object({
   price: z.coerce.number().min(1, 'Price is required'),
   address: z.string().min(1, 'Address is required'),
   city: z.string().min(1, 'City is required'),
-  bedrooms: z.coerce.number().min(1, 'Must have at least 1 bedroom'),
-  bathrooms: z.coerce.number().min(1, 'Must have at least 1 bathroom'),
+  bedrooms: z.coerce.number().min(0, 'Bedrooms are required'),
+  bathrooms: z.coerce.number().min(0, 'Bathrooms are required'),
   area: z.coerce.number().min(1, 'Area is required'),
-  propertyType: z.enum(['House', 'Apartment', 'Condo']),
+  propertyType: z.enum(['House', 'Apartment', 'Condo', 'Land']),
   listingType: z.enum(['Sale', 'Rent']),
   keyFeatures: z.string().min(1, 'At least one key feature is required'),
+  contactNumber: z.string().min(10, 'A valid contact number is required'),
+  images: z.any().refine((files) => files?.length >= 1, 'At least one image is required.'),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -48,6 +50,7 @@ export default function RegisterPropertyForm() {
       propertyType: 'House',
       listingType: 'Sale',
       keyFeatures: 'e.g., Garden, Garage, Balcony',
+      contactNumber: '',
     },
   });
 
@@ -66,6 +69,8 @@ export default function RegisterPropertyForm() {
     form.reset();
     setIsLoading(false);
   };
+  
+  const propertyType = form.watch('propertyType');
 
   return (
     <Card>
@@ -181,6 +186,7 @@ export default function RegisterPropertyForm() {
                         <SelectItem value="House">House</SelectItem>
                         <SelectItem value="Apartment">Apartment</SelectItem>
                         <SelectItem value="Condo">Condo</SelectItem>
+                        <SelectItem value="Land">Land</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -200,32 +206,36 @@ export default function RegisterPropertyForm() {
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="bedrooms"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Bedrooms</FormLabel>
-                    <FormControl>
-                      <Input type="number" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="bathrooms"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Bathrooms</FormLabel>
-                    <FormControl>
-                      <Input type="number" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+               {propertyType !== 'Land' && (
+                <>
+                    <FormField
+                        control={form.control}
+                        name="bedrooms"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Bedrooms</FormLabel>
+                            <FormControl>
+                            <Input type="number" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="bathrooms"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Bathrooms</FormLabel>
+                            <FormControl>
+                            <Input type="number" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                </>
+               )}
             </div>
             
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -257,6 +267,39 @@ export default function RegisterPropertyForm() {
                     <FormMessage />
                     </FormItem>
                 )}
+                />
+                 <FormField
+                    control={form.control}
+                    name="contactNumber"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Contact Number</FormLabel>
+                        <FormControl>
+                            <Input type="tel" placeholder="e.g., +91 12345 67890" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                 <FormField
+                    control={form.control}
+                    name="images"
+                    render={({ field: { onChange, value, ...rest } }) => (
+                        <FormItem>
+                            <FormLabel>Property Images</FormLabel>
+                             <FormControl>
+                                <Input 
+                                    type="file" 
+                                    multiple
+                                    accept="image/*"
+                                    onChange={(e) => onChange(e.target.files)}
+                                    className="pt-2"
+                                    {...rest}
+                                />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
                 />
             </div>
 

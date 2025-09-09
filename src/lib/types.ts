@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 
-export type PropertyType = 'House' | 'Apartment' | 'Condo';
+export type PropertyType = 'House' | 'Apartment' | 'Condo' | 'Land';
 export type ListingType = 'Sale' | 'Rent';
 
 export interface Property {
