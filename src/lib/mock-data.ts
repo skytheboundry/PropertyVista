@@ -1,4 +1,5 @@
-import { collection, addDoc, getDocs, getDoc, doc, updateDoc, deleteDoc, query, where, writeBatch } from 'firebase/firestore';
+
+import { ref, set, get, child, push, update, remove } from 'firebase/database';
 import { db } from './firebase';
 import type { Property, Service, Partner, JobOpening, NewProperty } from './types';
 
@@ -64,108 +65,118 @@ const jobOpenings: JobOpening[] = [
 
 
 // --- Properties ---
-const propertiesCollection = collection(db, 'properties');
+const dbRef = ref(db);
 
 export async function addProperty(propertyData: NewProperty): Promise<string> {
-  const docRef = await addDoc(propertiesCollection, {
-      ...propertyData,
-      // The form sends a FileList which we can't serialize, so we replace with placeholders.
-      // In a real app, this would be an upload to a storage bucket.
-      images: [
-        'https://picsum.photos/800/600?random=22',
-        'https://picsum.photos/800/600?random=23',
-        'https://picsum.photos/800/600?random=24',
-      ],
-  });
-  return docRef.id;
+    const propertiesRef = ref(db, 'properties');
+    const newPropertyRef = push(propertiesRef);
+    await set(newPropertyRef, {
+        ...propertyData,
+        id: newPropertyRef.key,
+        images: [
+            'https://picsum.photos/800/600?random=22',
+            'https://picsum.photos/800/600?random=23',
+            'https://picsum.photos/800/600?random=24',
+        ],
+    });
+    return newPropertyRef.key!;
 }
 
 
 export async function getProperties(options?: { limit?: number; userId?: string }): Promise<Property[]> {
   try {
-    let q = query(propertiesCollection);
-    if(options?.userId) {
-      q = query(propertiesCollection, where("userId", "==", options.userId));
+    const propertiesSnapshot = await get(child(dbRef, 'properties'));
+    if (propertiesSnapshot.exists()) {
+        let propertiesFromDb: Property[] = Object.values(propertiesSnapshot.val());
+
+        if (options?.userId) {
+            propertiesFromDb = propertiesFromDb.filter(p => p.userId === options.userId);
+        }
+        
+        if (options?.limit) {
+            return propertiesFromDb.slice(0, options.limit);
+        }
+        return propertiesFromDb;
     }
-    
-    const querySnapshot = await getDocs(q);
-    const propertiesFromDb = querySnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-    } as Property));
-    
-    if (options?.limit) {
-        return propertiesFromDb.slice(0, options.limit);
-    }
-    return propertiesFromDb;
+    return [];
   } catch (error) {
-      console.error("Error fetching properties from Firestore: ", error);
+      console.error("Error fetching properties from RTDB: ", error);
       return [];
   }
 }
 
 export async function getPropertyById(id: string): Promise<Property | undefined> {
   try {
-      const docRef = doc(db, 'properties', id);
-      const docSnap = await getDoc(docRef);
-
-      if (docSnap.exists()) {
-          return { id: docSnap.id, ...docSnap.data() } as Property;
-      } else {
-        return undefined;
+      const propertySnapshot = await get(child(dbRef, `properties/${id}`));
+      if (propertySnapshot.exists()) {
+          return propertySnapshot.val() as Property;
       }
+      return undefined;
   } catch (error) {
-      console.error("Error fetching property by ID from Firestore: ", error);
+      console.error("Error fetching property by ID from RTDB: ", error);
       return undefined;
   }
 }
 
 export async function updateProperty(id: string, updates: Partial<NewProperty>): Promise<void> {
-    const docRef = doc(db, 'properties', id);
-    await updateDoc(docRef, updates);
+    const propertyRef = ref(db, `properties/${id}`);
+    await update(propertyRef, updates);
 }
 
 export async function deleteProperty(id: string): Promise<void> {
-    const docRef = doc(db, 'properties', id);
-    await deleteDoc(docRef);
+    const propertyRef = ref(db, `properties/${id}`);
+    await remove(propertyRef);
 }
 
 // --- Global Data Fetching ---
 
 async function seedCollection(collectionName: string, data: any[]) {
-    const collectionRef = collection(db, collectionName);
-    const snapshot = await getDocs(collectionRef);
-    if (snapshot.empty) {
+    const collectionRef = ref(db, collectionName);
+    const snapshot = await get(collectionRef);
+    if (!snapshot.exists()) {
         console.log(`Seeding '${collectionName}' collection...`);
-        const batch = writeBatch(db);
-        data.forEach(item => {
-            const docRef = doc(collection(db, collectionName));
-            batch.set(docRef, item);
+        const updates: { [key: string]: any } = {};
+        data.forEach((item, index) => {
+            updates[`/${collectionName}/${index}`] = item;
         });
-        await batch.commit();
+        await set(ref(db), updates);
         console.log(`Seeding for '${collectionName}' complete.`);
     }
 }
 
 export async function seedAllData() {
-    await Promise.all([
-        seedCollection('services', services),
-        seedCollection('partners', partners),
-        seedCollection('jobOpenings', jobOpenings),
-    ]);
+    try {
+        await Promise.all([
+            seedData('services', services),
+            seedData('partners', partners),
+            seedData('jobOpenings', jobOpenings),
+        ]);
+    } catch(e) {
+        console.error('Error seeding data', e);
+    }
+}
+
+async function seedData(path: string, data: any[]) {
+    const dataRef = ref(db, path);
+    const snapshot = await get(dataRef);
+    if (!snapshot.exists()) {
+        console.log(`Seeding '${path}'...`);
+        await set(dataRef, data);
+        console.log(`Seeding for '${path}' complete.`);
+    }
 }
 
 export async function getServices(): Promise<Service[]> {
-    const querySnapshot = await getDocs(collection(db, 'services'));
-    return querySnapshot.docs.map(doc => doc.data() as Service);
+    const snapshot = await get(child(dbRef, 'services'));
+    return snapshot.exists() ? snapshot.val() : [];
 }
 
 export async function getPartners(): Promise<Partner[]> {
-    const querySnapshot = await getDocs(collection(db, 'partners'));
-    return querySnapshot.docs.map(doc => doc.data() as Partner);
+    const snapshot = await get(child(dbRef, 'partners'));
+    return snapshot.exists() ? snapshot.val() : [];
 }
 
 export async function getJobOpenings(): Promise<JobOpening[]> {
-    const querySnapshot = await getDocs(collection(db, 'jobOpenings'));
-    return querySnapshot.docs.map(doc => doc.data() as JobOpening);
+    const snapshot = await get(child(dbRef, 'jobOpenings'));
+    return snapshot.exists() ? snapshot.val() : [];
 }

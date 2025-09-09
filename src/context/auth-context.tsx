@@ -3,7 +3,7 @@
 
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { User, onAuthStateChanged, signOut as firebaseSignOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } from 'firebase/auth';
-import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { ref, set, get, child } from 'firebase/database';
 import { auth, db } from '@/lib/firebase';
 import { Loader2 } from 'lucide-react';
 
@@ -22,8 +22,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-        setUser(user);
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+        if (user) {
+          const userRef = child(ref(db), `users/${user.uid}`);
+          const snapshot = await get(userRef);
+          if (snapshot.exists()) {
+            setUser({ ...user, ...snapshot.val() });
+          } else {
+            setUser(user);
+          }
+        } else {
+          setUser(null);
+        }
         setLoading(false);
     });
 
@@ -34,13 +44,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
     await updateProfile(user, { displayName });
-    await setDoc(doc(db, 'users', user.uid), {
+    
+    const userRef = ref(db, 'users/' + user.uid);
+    await set(userRef, {
       displayName,
       email,
     });
-    const userDoc = await getDoc(doc(db, 'users', user.uid));
-    if (userDoc.exists()) {
-        setUser({ ...user, ...userDoc.data() });
+    
+    const snapshot = await get(child(ref(db), `users/${user.uid}`));
+    if (snapshot.exists()) {
+        setUser({ ...user, ...snapshot.val() });
     } else {
         setUser(user);
     }
@@ -49,9 +62,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const signIn = async (email: string, password: string) => {
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
-    const userDoc = await getDoc(doc(db, 'users', user.uid));
-    if (userDoc.exists()) {
-        setUser({ ...user, ...userDoc.data() });
+    
+    const snapshot = await get(child(ref(db), `users/${user.uid}`));
+    if (snapshot.exists()) {
+        setUser({ ...user, ...snapshot.val() });
     } else {
         setUser(user);
     }
