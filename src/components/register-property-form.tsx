@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { Loader2, CreditCard, Upload } from 'lucide-react';
+import { Loader2, CreditCard } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from './ui/radio-group';
+import type { NewProperty } from '@/lib/types';
 
 const formSchema = z.object({
   title: z.string().min(1, 'Title is required'),
@@ -56,18 +57,45 @@ export default function RegisterPropertyForm() {
 
   const onSubmit = async (values: FormValues) => {
     setIsLoading(true);
-    console.log('Submitting property:', values);
 
-    // Simulate API call and payment
-    await new Promise(resolve => setTimeout(resolve, 1500));
+    const propertyData: NewProperty = {
+      ...values,
+      keyFeatures: values.keyFeatures.split(',').map(s => s.trim())
+    };
 
-    toast({
-      title: 'Payment Successful!',
-      description: 'Your property has been successfully listed.',
-    });
+    try {
+        const response = await fetch('/api/properties', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(propertyData),
+        });
 
-    form.reset();
-    setIsLoading(false);
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || 'Failed to register property');
+        }
+        
+        const result = await response.json();
+
+        toast({
+            title: 'Payment Successful & Property Listed!',
+            description: `Your property has been successfully listed with ID: ${result.id}`,
+        });
+
+        form.reset();
+
+    } catch (error: any) {
+        console.error('Failed to submit property:', error);
+        toast({
+            variant: 'destructive',
+            title: 'Submission Failed',
+            description: error.message || 'An unexpected error occurred.',
+        });
+    } finally {
+        setIsLoading(false);
+    }
   };
   
   const propertyType = form.watch('propertyType');

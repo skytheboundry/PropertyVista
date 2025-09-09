@@ -36,3 +36,19 @@ export interface JobOpening {
     description: string;
     icon: string;
 }
+
+export interface NewProperty {
+    title: string;
+    description: string;
+    price: number;
+    address: string;
+    city: string;
+    bedrooms: number;
+    bathrooms: number;
+    area: number;
+    propertyType: PropertyType;
+    listingType: ListingType;
+    keyFeatures: string[];
+    contactNumber: string;
+    // images will be handled separately
+}

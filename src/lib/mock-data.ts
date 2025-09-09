@@ -1,4 +1,6 @@
-import type { Property, Service, Partner, JobOpening } from './types';
+import { collection, addDoc, getDocs, getDoc, doc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { db } from './firebase';
+import type { Property, Service, Partner, JobOpening, NewProperty } from './types';
 
 const properties: Property[] = [
   {
@@ -182,20 +184,76 @@ const jobOpenings: JobOpening[] = [
     },
 ];
 
+const propertiesCollection = collection(db, 'properties');
+
+export async function addProperty(propertyData: NewProperty): Promise<string> {
+  // In a real app, you would handle image uploads to Firebase Storage first
+  // and then save the URLs in the document.
+  const docRef = await addDoc(propertiesCollection, {
+      ...propertyData,
+      images: [
+        'https://picsum.photos/800/600?random=19',
+        'https://picsum.photos/800/600?random=20',
+        'https://picsum.photos/800/600?random=21',
+      ], // Placeholder images
+  });
+  return docRef.id;
+}
+
+
 export async function getProperties(options?: { limit?: number }): Promise<Property[]> {
-  // Simulate network delay
-  await new Promise((resolve) => setTimeout(resolve, 500));
-  if (options?.limit) {
-    return properties.slice(0, options.limit);
+  try {
+    const querySnapshot = await getDocs(propertiesCollection);
+    const propertiesFromDb = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+    } as Property));
+
+    // For now, combining mock data with DB data.
+    // In a real app, you'd likely only use the database.
+    const combinedProperties = [...properties, ...propertiesFromDb];
+    
+    if (options?.limit) {
+        return combinedProperties.slice(0, options.limit);
+    }
+    return combinedProperties;
+  } catch (error) {
+      console.error("Error fetching properties from Firestore: ", error);
+      // Fallback to mock data if Firestore fails
+      if (options?.limit) {
+          return properties.slice(0, options.limit);
+      }
+      return properties;
   }
-  return properties;
 }
 
 export async function getPropertyById(id: string): Promise<Property | undefined> {
-  // Simulate network delay
-  await new Promise((resolve) => setTimeout(resolve, 500));
-  return properties.find((p) => p.id === id);
+  try {
+      const docRef = doc(db, 'properties', id);
+      const docSnap = await getDoc(docRef);
+
+      if (docSnap.exists()) {
+          return { id: docSnap.id, ...docSnap.data() } as Property;
+      } else {
+          // Fallback to mock data if not in DB
+          return properties.find((p) => p.id === id);
+      }
+  } catch (error) {
+      console.error("Error fetching property by ID from Firestore: ", error);
+      return properties.find((p) => p.id === id);
+  }
 }
+
+export async function updateProperty(id: string, updates: Partial<NewProperty>): Promise<void> {
+    const docRef = doc(db, 'properties', id);
+    await updateDoc(docRef, updates);
+}
+
+export async function deleteProperty(id: string): Promise<void> {
+    const docRef = doc(db, 'properties', id);
+    await deleteDoc(docRef);
+}
+
 
 export async function getServices(): Promise<Service[]> {
   // Simulate network delay
