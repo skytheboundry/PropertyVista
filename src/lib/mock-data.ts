@@ -3,6 +3,7 @@
 import { ref, set, get, child, push, update, remove, query, orderByChild, equalTo, startAt, endAt, onValue } from 'firebase/database';
 import { db } from './firebase';
 import type { Property, Service, Partner, JobOpening, NewProperty, PropertyType, ServiceQuery, Inquiry, ChatMessage } from './types';
+import { User } from '@/context/auth-context';
 
 // --- Data for Seeding ---
 const services: Service[] = [
@@ -254,6 +255,51 @@ export async function getInquiry(userId: string, propertyId: string): Promise<In
         return existingInquiry || null;
     }
     return null;
+}
+
+async function getUserById(userId: string): Promise<User | null> {
+    try {
+        const userSnapshot = await get(child(dbRef, `users/${userId}`));
+        if (userSnapshot.exists()) {
+            return userSnapshot.val() as User;
+        }
+        return null;
+    } catch (error) {
+        console.error("Error fetching user by ID from RTDB: ", error);
+        return null;
+    }
+}
+
+
+export async function getAllInquiries(): Promise<(Inquiry & { propertyTitle?: string; userName?: string, userInitials?: string })[]> {
+    const inquiriesRef = ref(db, 'inquiries');
+    const snapshot = await get(inquiriesRef);
+
+    if (!snapshot.exists()) {
+        return [];
+    }
+
+    const inquiriesData = snapshot.val();
+    const inquiriesList = Object.values(inquiriesData) as Inquiry[];
+
+    // Enrich inquiries with property and user details
+    const enrichedInquiries = await Promise.all(
+        inquiriesList.map(async (inquiry) => {
+            const property = await getPropertyById(inquiry.propertyId);
+            const user = await getUserById(inquiry.userId);
+            const userName = user?.displayName || 'Unknown User';
+            const userInitials = userName.split(' ').map(n => n[0]).join('');
+
+            return {
+                ...inquiry,
+                propertyTitle: property?.title || 'Unknown Property',
+                userName,
+                userInitials
+            };
+        })
+    );
+
+    return enrichedInquiries.sort((a, b) => b.createdAt - a.createdAt);
 }
 
 

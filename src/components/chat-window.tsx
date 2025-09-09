@@ -15,7 +15,7 @@ import { Avatar, AvatarFallback } from './ui/avatar';
 
 interface ChatWindowProps {
   inquiryId: string;
-  onClose: () => void;
+  onClose?: () => void; // Make onClose optional for agent view
 }
 
 export default function ChatWindow({ inquiryId, onClose }: ChatWindowProps) {
@@ -23,6 +23,7 @@ export default function ChatWindow({ inquiryId, onClose }: ChatWindowProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [newMessage, setNewMessage] = useState('');
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const unsubscribe = listenToChatMessages(inquiryId, (updatedMessages) => {
@@ -33,16 +34,19 @@ export default function ChatWindow({ inquiryId, onClose }: ChatWindowProps) {
 
   useEffect(() => {
     // Auto-scroll to the bottom when new messages arrive
-    if (scrollAreaRef.current) {
-      scrollAreaRef.current.scrollTop = scrollAreaRef.current.scrollHeight;
+    if (viewportRef.current) {
+        viewportRef.current.scrollTop = viewportRef.current.scrollHeight;
     }
   }, [messages]);
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (newMessage.trim() === '' || !user) return;
+
+    // Agent sends as 'agent', user sends as their UID
+    const senderId = user.email?.includes('agent') ? 'agent' : user.uid;
     
-    await sendChatMessage(inquiryId, user.uid, newMessage.trim());
+    await sendChatMessage(inquiryId, senderId, newMessage.trim());
     setNewMessage('');
   };
 
@@ -52,63 +56,85 @@ export default function ChatWindow({ inquiryId, onClose }: ChatWindowProps) {
       return 'U';
   }
 
-  return (
-    <div className="fixed bottom-4 right-4 z-50">
-      <Card className="w-96 flex flex-col h-[60vh]">
+  const isAgentView = !onClose;
+
+  const chatUi = (
+    <div className={cn("w-full flex flex-col", isAgentView ? "h-full" : "h-[60vh] w-96")}>
+      {!isAgentView && (
         <CardHeader className="flex flex-row items-center justify-between p-4 border-b">
           <CardTitle className="text-lg">Chat with Agent</CardTitle>
           <Button variant="ghost" size="icon" onClick={onClose}>
             <X className="h-5 w-5" />
           </Button>
         </CardHeader>
-        <CardContent className="p-0 flex-1 overflow-hidden">
-          <ScrollArea className="h-full" ref={scrollAreaRef}>
-            <div className="p-4 space-y-4">
-              {messages.map((msg) => (
+      )}
+      <CardContent className="p-0 flex-1 overflow-hidden">
+        <ScrollArea className="h-full" viewportRef={viewportRef}>
+          <div className="p-4 space-y-4">
+            {messages.map((msg) => (
+              <div
+                key={msg.id}
+                className={cn(
+                  'flex items-end gap-2',
+                  msg.senderId === user?.uid || (isAgentView && msg.senderId === 'agent')
+                    ? 'justify-end'
+                    : 'justify-start'
+                )}
+              >
+                {/* Avatar for receiver */}
+                {!(msg.senderId === user?.uid || (isAgentView && msg.senderId === 'agent')) && (
+                  <Avatar className="h-8 w-8">
+                     <AvatarFallback>{getSenderInitials(msg.senderId)}</AvatarFallback>
+                  </Avatar>
+                )}
+                
+                {/* Message bubble */}
                 <div
-                  key={msg.id}
                   className={cn(
-                    'flex items-end gap-2',
-                    msg.senderId === user?.uid ? 'justify-end' : 'justify-start'
+                    'max-w-[75%] rounded-lg p-3 text-sm',
+                    msg.senderId === user?.uid || (isAgentView && msg.senderId === 'agent')
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-muted'
                   )}
                 >
-                  {msg.senderId !== user?.uid && (
-                    <Avatar className="h-8 w-8">
-                       <AvatarFallback>{getSenderInitials(msg.senderId)}</AvatarFallback>
-                    </Avatar>
-                  )}
-                  <div
-                    className={cn(
-                      'max-w-[75%] rounded-lg p-3 text-sm',
-                      msg.senderId === user?.uid
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-muted'
-                    )}
-                  >
-                    <p>{msg.text}</p>
-                  </div>
-                   {msg.senderId === user?.uid && (
-                    <Avatar className="h-8 w-8">
-                       <AvatarFallback>{getSenderInitials(msg.senderId)}</AvatarFallback>
-                    </Avatar>
-                  )}
+                  <p>{msg.text}</p>
                 </div>
-              ))}
-            </div>
-          </ScrollArea>
-        </CardContent>
-        <CardFooter className="p-4 border-t">
-          <form onSubmit={handleSendMessage} className="flex w-full items-center gap-2">
-            <Input
-              value={newMessage}
-              onChange={(e) => setNewMessage(e.target.value)}
-              placeholder="Type your message..."
-            />
-            <Button type="submit" size="icon">
-              <Send className="h-5 w-5" />
-            </Button>
-          </form>
-        </CardFooter>
+                
+                {/* Avatar for sender */}
+                {(msg.senderId === user?.uid || (isAgentView && msg.senderId === 'agent')) && (
+                  <Avatar className="h-8 w-8">
+                     <AvatarFallback>{getSenderInitials(msg.senderId)}</AvatarFallback>
+                  </Avatar>
+                )}
+              </div>
+            ))}
+          </div>
+        </ScrollArea>
+      </CardContent>
+      <CardFooter className="p-4 border-t">
+        <form onSubmit={handleSendMessage} className="flex w-full items-center gap-2">
+          <Input
+            value={newMessage}
+            onChange={(e) => setNewMessage(e.target.value)}
+            placeholder="Type your message..."
+            disabled={!user}
+          />
+          <Button type="submit" size="icon" disabled={!user}>
+            <Send className="h-5 w-5" />
+          </Button>
+        </form>
+      </CardFooter>
+    </div>
+  );
+
+  if (isAgentView) {
+    return chatUi;
+  }
+
+  return (
+    <div className="fixed bottom-4 right-4 z-50">
+      <Card>
+          {chatUi}
       </Card>
     </div>
   );
