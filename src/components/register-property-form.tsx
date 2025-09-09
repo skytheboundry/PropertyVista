@@ -21,6 +21,7 @@ const formSchema = z.object({
   title: z.string().min(1, 'Title is required'),
   description: z.string().min(10, 'Description must be at least 10 characters'),
   price: z.coerce.number().min(1, 'Price is required'),
+  currency: z.enum(['USD', 'INR']),
   address: z.string().min(1, 'Address is required'),
   city: z.string().min(1, 'City is required'),
   bedrooms: z.coerce.number().min(0, 'Bedrooms are required'),
@@ -55,6 +56,7 @@ export default function RegisterPropertyForm() {
       title: '',
       description: '',
       price: 100000,
+      currency: 'USD',
       address: '',
       city: '',
       bedrooms: 3,
@@ -249,10 +251,31 @@ export default function RegisterPropertyForm() {
               />
               <FormField
                 control={form.control}
+                name="currency"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Currency</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Select currency" />
+                        </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                        <SelectItem value="USD">USD ($)</SelectItem>
+                        <SelectItem value="INR">INR (₹)</SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
                 name="price"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Price ($)</FormLabel>
+                    <FormLabel>Price</FormLabel>
                     <FormControl>
                       <Input type="number" {...field} />
                     </FormControl>
@@ -363,7 +386,7 @@ export default function RegisterPropertyForm() {
               ) : (
                 <CreditCard className="mr-2 h-4 w-4" />
               )}
-              Pay $10 and Post
+              Pay and Post Listing
             </Button>
           </form>
         </Form>

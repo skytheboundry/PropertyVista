@@ -1,3 +1,4 @@
+
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { BedDouble, Bath, LandPlot, MapPin, CheckCircle } from 'lucide-react';
@@ -15,6 +16,12 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import ContactForm from '@/components/contact-form';
 import { Card, CardContent } from '@/components/ui/card';
+import type { Currency } from '@/lib/types';
+
+const currencySymbols: Record<Currency, string> = {
+    USD: '$',
+    INR: '₹',
+};
 
 export default async function PropertyDetailPage({ params }: { params: { id: string } }) {
   const property = await getPropertyById(params.id);
@@ -22,6 +29,8 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
   if (!property) {
     notFound();
   }
+  
+  const currencySymbol = currencySymbols[property.currency] || '$';
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -62,7 +71,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
                     <MapPin className="h-5 w-5" />
                     <span>{property.address}</span>
                   </div>
-                  <p className="mt-4 text-4xl font-bold text-primary">${property.price.toLocaleString()}</p>
+                  <p className="mt-4 text-4xl font-bold text-primary">{currencySymbol}{property.price.toLocaleString()}</p>
                   
                   <Separator className="my-6" />
 

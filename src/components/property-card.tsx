@@ -1,3 +1,4 @@
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { BedDouble, Bath, LandPlot, MapPin } from 'lucide-react';
@@ -9,7 +10,13 @@ interface PropertyCardProps {
   property: Property;
 }
 
+const currencySymbols = {
+    USD: '$',
+    INR: '₹',
+};
+
 export function PropertyCard({ property }: PropertyCardProps) {
+  const currencySymbol = currencySymbols[property.currency] || '$';
   return (
     <Link href={`/properties/${property.id}`} className="group block">
       <Card className="h-full overflow-hidden transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-1">
@@ -27,7 +34,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
         </CardHeader>
         <CardContent className="p-4">
           <p className="text-2xl font-bold text-primary">
-            ${property.price.toLocaleString()} { property.listingType === 'Rent' && <span className="text-lg font-normal text-muted-foreground">/ month</span>}
+            {currencySymbol}{property.price.toLocaleString()} { property.listingType === 'Rent' && <span className="text-lg font-normal text-muted-foreground">/ month</span>}
           </p>
           <CardTitle className="mt-2 truncate text-xl">{property.title}</CardTitle>
           <CardDescription className="mt-1 flex items-center gap-1 text-muted-foreground">

@@ -3,12 +3,14 @@ import type { LucideIcon } from 'lucide-react';
 
 export type PropertyType = 'House' | 'Apartment' | 'Condo' | 'Land';
 export type ListingType = 'Sale' | 'Rent';
+export type Currency = 'USD' | 'INR';
 
 export interface Property {
   id: string;
   userId: string;
   title: string;
   price: number;
+  currency: Currency;
   address: string;
   city: string;
   bedrooms: number;
@@ -44,6 +46,7 @@ export interface NewProperty {
     title: string;
     description: string;
     price: number;
+    currency: Currency;
     address: string;
     city: string;
     bedrooms: number;
