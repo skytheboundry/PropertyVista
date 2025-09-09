@@ -4,6 +4,7 @@ import {
   PiggyBank,
   ShieldCheck,
   Headset,
+  FileCheck,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -27,6 +28,11 @@ export default async function Home() {
       icon: ShieldCheck,
       title: 'Home Insurance',
       description: 'Protect your investment with our comprehensive home insurance plans.',
+    },
+    {
+      icon: FileCheck,
+      title: 'Title Insurance',
+      description: 'Ensure your ownership is clear of any claims with our title insurance.',
     },
     {
       icon: Headset,
@@ -110,7 +116,7 @@ export default async function Home() {
             <h2 className="mb-8 text-center font-headline text-3xl font-bold md:text-4xl">
               Our Services
             </h2>
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
               {services.map((service) => (
                 <Card key={service.title} className="text-center">
                   <CardHeader>
