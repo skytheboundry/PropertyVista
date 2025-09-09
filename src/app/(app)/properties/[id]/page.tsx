@@ -66,7 +66,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
 
               <Card className="mt-8">
                 <CardContent className="p-6">
-                  <Badge>{property.type}</Badge>
+                  <Badge>{property.propertyType}</Badge>
                   <h1 className="mt-4 font-headline text-3xl font-bold md:text-4xl">{property.title}</h1>
                   <div className="mt-2 flex items-center gap-2 text-muted-foreground">
                     <MapPin className="h-5 w-5" />

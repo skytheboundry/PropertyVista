@@ -107,7 +107,7 @@ export async function getProperties(filters?: {
         );
       }
       if (filters.propertyType && filters.propertyType !== 'All') {
-        properties = properties.filter(p => p.type === filters.propertyType);
+        properties = properties.filter(p => p.propertyType === filters.propertyType);
       }
       if (filters.priceRange && filters.priceRange !== 'All') {
         const [minStr, maxStr] = filters.priceRange.split('-');

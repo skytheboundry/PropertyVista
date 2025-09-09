@@ -16,7 +16,7 @@ export interface Property {
   bedrooms: number;
   bathrooms: number;
   area: number; // in sqft
-  type: PropertyType;
+  propertyType: PropertyType;
   listingType?: ListingType;
   images: string[];
   description: string;
