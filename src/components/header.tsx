@@ -20,7 +20,6 @@ import { useRouter } from 'next/navigation';
 
 const mainNavLinks = [
   { href: '/properties', label: 'Properties' },
-  { href: '/map', label: 'Map' },
   { href: '/services', label: 'Services' },
   { href: '/generate-description', label: 'AI Tool' },
   { href: '/register-property', label: 'Register Property' },
@@ -50,63 +49,61 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="flex h-14 items-center justify-center gap-6 px-4">
-        <div className="flex items-center gap-6">
-            <div className="mr-4 hidden md:flex">
-              <Logo />
-            </div>
-            <div className="md:hidden">
-                <Sheet>
-                  <SheetTrigger asChild>
-                    <Button variant="ghost" size="icon">
-                      <Menu className="h-6 w-6" />
-                      <span className="sr-only">Toggle Menu</span>
+      <div className="container flex h-14 items-center justify-between">
+        <div className="mr-4 hidden md:flex">
+          <Logo />
+        </div>
+        <nav className="hidden items-center gap-4 text-sm md:flex lg:gap-6">
+            {mainNavLinks.map((link) => (
+                <Link
+                    key={link.href}
+                    href={link.href}
+                    className="font-medium text-muted-foreground transition-colors hover:text-foreground"
+                >
+                    {link.label}
+                </Link>
+            ))}
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="flex items-center gap-1 font-medium text-muted-foreground transition-colors hover:text-foreground hover:bg-transparent p-0 h-auto">
+                        More
+                        <ChevronDown className="h-4 w-4" />
                     </Button>
-                  </SheetTrigger>
-                  <SheetContent side="left">
-                      <div className="py-4">
-                          <Logo />
-                      </div>
-                    <nav className="grid gap-6 text-lg font-medium">
-                      {allNavLinks.map((link) => (
-                        <Link
-                          key={link.href}
-                          href={link.href}
-                          className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
-                        >
-                          {link.label}
-                        </Link>
-                      ))}
-                    </nav>
-                  </SheetContent>
-                </Sheet>
-            </div>
-            <nav className="hidden items-center gap-4 text-sm md:flex lg:gap-6">
-                {mainNavLinks.map((link) => (
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start">
+                    {moreNavLinks.map(link => (
+                        <DropdownMenuItem key={link.href} asChild>
+                            <Link href={link.href}>{link.label}</Link>
+                        </DropdownMenuItem>
+                    ))}
+                </DropdownMenuContent>
+            </DropdownMenu>
+        </nav>
+        <div className="flex items-center md:hidden">
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon">
+                  <Menu className="h-6 w-6" />
+                  <span className="sr-only">Toggle Menu</span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left">
+                  <div className="py-4">
+                      <Logo />
+                  </div>
+                <nav className="grid gap-6 text-lg font-medium">
+                  {allNavLinks.map((link) => (
                     <Link
-                        key={link.href}
-                        href={link.href}
-                        className="font-medium text-muted-foreground transition-colors hover:text-foreground"
+                      key={link.href}
+                      href={link.href}
+                      className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
                     >
-                        {link.label}
+                      {link.label}
                     </Link>
-                ))}
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="flex items-center gap-1 font-medium text-muted-foreground transition-colors hover:text-foreground hover:bg-transparent p-0 h-auto">
-                            More
-                            <ChevronDown className="h-4 w-4" />
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start">
-                        {moreNavLinks.map(link => (
-                            <DropdownMenuItem key={link.href} asChild>
-                                <Link href={link.href}>{link.label}</Link>
-                            </DropdownMenuItem>
-                        ))}
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            </nav>
+                  ))}
+                </nav>
+              </SheetContent>
+            </Sheet>
         </div>
         <div className="flex items-center gap-2">
             {user ? (

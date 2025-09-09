@@ -12,16 +12,102 @@ import {
 } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search } from 'lucide-react';
+import { Search, LocateFixed, Loader2 } from 'lucide-react';
 import { Card } from './ui/card';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { PropertyType } from '@/lib/types';
+import { useToast } from '@/hooks/use-toast';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+
 
 export default function PropertySearchHero() {
     const router = useRouter();
     const [location, setLocation] = useState('');
     const [propertyType, setPropertyType] = useState<PropertyType | 'All'>('All');
     const [priceRange, setPriceRange] = useState('All');
+    const { toast } = useToast();
+    
+    const [loadingLocation, setLoadingLocation] = useState(false);
+    const [permissionStatus, setPermissionStatus] = useState<PermissionState | null>(null);
+    const [showPermissionDialog, setShowPermissionDialog] = useState(false);
+
+    useEffect(() => {
+        if (navigator.permissions) {
+            navigator.permissions.query({ name: 'geolocation' }).then((status) => {
+                setPermissionStatus(status.state);
+                status.onchange = () => {
+                setPermissionStatus(status.state);
+                };
+            });
+        }
+    }, []);
+
+    const handleLocationRequest = () => {
+        setLoadingLocation(true);
+        setShowPermissionDialog(false);
+
+        if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            async (position) => {
+            const { latitude, longitude } = position.coords;
+            
+            try {
+                const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+                const data = await response.json();
+                
+                const city = data.address.city || data.address.town || data.address.village || '';
+                
+                if (city) {
+                    toast({
+                        title: 'Location Found',
+                        description: `Searching for properties in ${city}.`,
+                    });
+                    router.push(`/properties?location=${encodeURIComponent(city)}`);
+                } else {
+                    toast({
+                        variant: 'destructive',
+                        title: 'Could Not Find City',
+                        description: 'We were unable to determine your city from your location.',
+                    });
+                }
+
+            } catch (apiError) {
+                toast({
+                    variant: 'destructive',
+                    title: 'Could Not Fetch Location Details',
+                    description: 'There was an error finding details for your location.',
+                });
+            } finally {
+                setLoadingLocation(false);
+            }
+            },
+            (err) => {
+            toast({
+                variant: 'destructive',
+                title: 'Location Access Denied',
+                description: 'Please enable location permissions in your browser settings.',
+            });
+            setLoadingLocation(false);
+            }
+        );
+        } else {
+        toast({
+            variant: 'destructive',
+            title: 'Unsupported Browser',
+            description: 'Geolocation is not supported by this browser.',
+        });
+        setLoadingLocation(false);
+        }
+    };
+
+    const openPermissionDialog = () => {
+        if (permissionStatus === 'denied') {
+            alert("You have previously denied location permissions. Please enable them in your browser settings to use this feature.");
+        } else {
+            setShowPermissionDialog(true);
+        }
+    }
+
 
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
@@ -34,6 +120,7 @@ export default function PropertySearchHero() {
     };
 
   return (
+    <>
     <section className="relative h-[60vh] min-h-[400px] w-full">
       <Image
         src="https://picsum.photos/1800/800"
@@ -84,13 +171,42 @@ export default function PropertySearchHero() {
                     </SelectContent>
                     </Select>
                     <Button size="lg" type="submit" className="h-12 w-full">
-                    <Search className="mr-2 h-4 w-4" />
-                    Search
+                        <Search className="mr-2 h-4 w-4" />
+                        Search
                     </Button>
                 </form>
+                <div className="mt-4 text-center">
+                    <Button onClick={permissionStatus === 'granted' ? handleLocationRequest : openPermissionDialog} variant="link" className="text-foreground" disabled={loadingLocation}>
+                        {loadingLocation ? (
+                            <Loader2 className="mr-2 animate-spin" />
+                        ) : (
+                            <LocateFixed className="mr-2" />
+                        )}
+                        Use My Current Location
+                    </Button>
+                </div>
             </Card>
         </div>
       </div>
     </section>
+    <AlertDialog open={showPermissionDialog} onOpenChange={setShowPermissionDialog}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>Enable Location Services</AlertDialogTitle>
+                <AlertDialogDescription>
+                    To help you find properties nearby, please allow us to access your location. We will only use this information to search for listings in your area.
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel onClick={() => setShowPermissionDialog(false)}>
+                    Cancel
+                </AlertDialogCancel>
+                <AlertDialogAction onClick={handleLocationRequest}>
+                    Allow Access
+                </AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
+    </>
   );
 }
