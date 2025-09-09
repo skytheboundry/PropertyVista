@@ -22,10 +22,10 @@ export default function ChatWindow({ inquiryId, onClose }: ChatWindowProps) {
   const { user } = useAuth();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [newMessage, setNewMessage] = useState('');
-  const scrollAreaRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!inquiryId) return;
     const unsubscribe = listenToChatMessages(inquiryId, (updatedMessages) => {
       setMessages(updatedMessages);
     });

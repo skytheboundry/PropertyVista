@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { getAllInquiries } from '@/lib/mock-data';
-import type { Inquiry, Property, ChatMessage } from '@/lib/types';
+import type { Inquiry, ChatMessage } from '@/lib/types';
 import { useAuth, User } from '@/context/auth-context';
 import ChatWindow from '@/components/chat-window';
 import { Header } from '@/components/header';
@@ -106,9 +106,8 @@ export default function AgentInboxPage() {
                                             <h3 className="font-semibold">{selectedInquiry.userName}</h3>
                                             <p className="text-sm text-muted-foreground">{selectedInquiry.propertyTitle}</p>
                                         </div>
-                                        {/* This is a simplified version. The ChatWindow would need to be adapted for agents. */}
                                         <div className="p-4 flex-1 overflow-y-auto">
-                                             <ChatWindow inquiryId={selectedInquiry.id} onClose={() => setSelectedInquiry(null)} />
+                                             <ChatWindow key={selectedInquiry.id} inquiryId={selectedInquiry.id} />
                                         </div>
                                     </div>
                                 ) : (
