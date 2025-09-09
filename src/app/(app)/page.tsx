@@ -6,17 +6,9 @@ import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { getProperties, getServices } from '@/lib/mock-data';
 import { PropertyCard } from '@/components/property-card';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { PiggyBank, ShieldCheck, FileCheck, Headset, ArrowRight } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import PropertySearchHero from '@/components/property-search-hero';
-
-const icons: { [key: string]: LucideIcon } = {
-  PiggyBank,
-  ShieldCheck,
-  FileCheck,
-  Headset,
-};
+import { ServiceCard } from '@/components/service-card';
 
 export default async function Home() {
   const featuredProperties = await getProperties({ limit: 6 });
@@ -64,22 +56,9 @@ export default async function Home() {
               </p>
             </div>
             <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
-              {services.map((service) => {
-                const Icon = icons[service.icon];
-                return (
-                  <Card key={service.title} className="text-center">
-                    <CardHeader>
-                      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
-                        {Icon && <Icon className="h-8 w-8" />}
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <h3 className="text-xl font-bold">{service.title}</h3>
-                      <p className="mt-2 text-muted-foreground">{service.description}</p>
-                    </CardContent>
-                  </Card>
-                );
-              })}
+              {services.map((service) => (
+                <ServiceCard key={service.title} service={service} />
+              ))}
             </div>
           </div>
         </section>
