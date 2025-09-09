@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -69,8 +70,9 @@ export default function RegisterPropertyForm() {
 
     setIsLoading(true);
 
-    const propertyData: Omit<NewProperty, 'userId'> = {
+    const propertyData: NewProperty = {
       ...values,
+      userId: user.uid,
       keyFeatures: values.keyFeatures.split(',').map(s => s.trim())
     };
 

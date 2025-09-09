@@ -2,35 +2,6 @@
 import { NextResponse } from 'next/server';
 import { updateProperty, deleteProperty, getPropertyById } from '@/lib/mock-data';
 import type { NewProperty } from '@/lib/types';
-import { getAuth } from 'firebase-admin/auth';
-import { getApps } from 'firebase-admin/app';
-
-const getUserIdFromToken = async (request: Request): Promise<string | null> => {
-    const authorization = request.headers.get('Authorization');
-    if (authorization?.startsWith('Bearer ')) {
-        const idToken = authorization.split('Bearer ')[1];
-        try {
-            // Ensure the admin app is initialized before calling getAuth
-            if (getApps().length === 0) {
-                // In a real app, you'd initialize this with service account credentials
-                // For this environment, we assume it's initialized elsewhere
-                 return null;
-            }
-            const adminApp = getApps().find(app => app.name === 'admin');
-            if (!adminApp) {
-                console.error("Admin app not initialized");
-                return null;
-            }
-            const decodedToken = await getAuth(adminApp).verifyIdToken(idToken);
-            return decodedToken.uid;
-        } catch (error) {
-            console.error('Error verifying token:', error);
-            return null;
-        }
-    }
-    return null;
-};
-
 
 type RouteParams = {
     params: {
@@ -38,19 +9,31 @@ type RouteParams = {
     }
 }
 
+// A helper function to get the user ID from the request body or query params
+async function getUserId(request: Request): Promise<string | null> {
+    try {
+        const body = await request.clone().json();
+        return body.userId || null;
+    } catch (e) {
+        // Not a JSON body, maybe it's in the query params for a GET request
+        const { searchParams } = new URL(request.url)
+        return searchParams.get('userId')
+    }
+}
+
+
 export async function PUT(request: Request, { params }: RouteParams) {
     const { id } = params;
-    const userId = await getUserIdFromToken(request);
-
-    if (!userId) {
-        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
+    
     try {
-        const updates = (await request.json()) as Partial<NewProperty>;
+        const updates = (await request.json()) as Partial<NewProperty> & { userId: string };
 
         if (!id) {
             return NextResponse.json({ error: 'Property ID is required.' }, { status: 400 });
+        }
+        
+        if (!updates.userId) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
         const existingProperty = await getPropertyById(id);
@@ -58,11 +41,14 @@ export async function PUT(request: Request, { params }: RouteParams) {
             return NextResponse.json({ error: 'Property not found.' }, { status: 404 });
         }
 
-        if(existingProperty.userId !== userId) {
+        if(existingProperty.userId !== updates.userId) {
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
         }
 
-        await updateProperty(id, updates);
+        // remove userId from updates object before passing to updateProperty
+        const { userId, ...updateData } = updates;
+
+        await updateProperty(id, updateData);
 
         return NextResponse.json({ message: `Property ${id} updated successfully` }, { status: 200 });
 
@@ -74,7 +60,8 @@ export async function PUT(request: Request, { params }: RouteParams) {
 
 export async function DELETE(request: Request, { params }: RouteParams) {
     const { id } = params;
-    const userId = await getUserIdFromToken(request);
+    const userId = await getUserId(request);
+
      if (!userId) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
