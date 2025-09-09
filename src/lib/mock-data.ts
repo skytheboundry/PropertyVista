@@ -218,7 +218,7 @@ export async function getServices(): Promise<Service[]> {
 }
 
 export async function getPartners(): Promise<Partner[]> {
-    const snapshot = await get(child(db_ref, 'partners'));
+    const snapshot = await get(child(dbRef, 'partners'));
     return snapshot.exists() ? snapshot.val() : [];
 }
 
