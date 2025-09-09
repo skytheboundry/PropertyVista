@@ -26,10 +26,10 @@ export default function UpiPayment({ formData }: UpiPaymentProps) {
 
   const handlePaymentConfirmation = async () => {
     setIsLoading(true);
-    const { email, password, name, rechargeAmount } = formData;
+    const { email, password, name, phoneNumber, rechargeAmount } = formData;
     
     try {
-      await signUp(email, password, name, rechargeAmount);
+      await signUp(email, password, name, phoneNumber, rechargeAmount);
       router.push('/');
       toast({
         title: 'Registration Successful',
@@ -85,4 +85,3 @@ export default function UpiPayment({ formData }: UpiPaymentProps) {
     </Card>
   );
 }
-

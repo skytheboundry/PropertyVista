@@ -25,7 +25,7 @@ import { Loader2, MapPin } from 'lucide-react';
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
   email: z.string().email({ message: 'Please enter a valid email.' }),
-  phone: z.string().optional(),
+  phone: z.string().min(10, { message: 'A valid phone number is required.' }),
   message: z.string().min(10, { message: 'Message must be at least 10 characters.' }),
 });
 
@@ -73,10 +73,18 @@ export default function ServiceQueryForm({ serviceTitle }: ServiceQueryFormProps
     defaultValues: {
       name: user?.displayName || '',
       email: user?.email || '',
-      phone: '',
+      phone: user?.phoneNumber || '',
       message: `I would like to inquire about the ${serviceTitle} service.`,
     },
   });
+  
+  useEffect(() => {
+      if(user) {
+          form.setValue('name', user.displayName || '');
+          form.setValue('email', user.email || '');
+          form.setValue('phone', user.phoneNumber || '');
+      }
+  }, [user, form]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
@@ -135,7 +143,7 @@ export default function ServiceQueryForm({ serviceTitle }: ServiceQueryFormProps
                 name="phone"
                 render={({ field }) => (
                     <FormItem>
-                    <FormLabel>Phone (Optional)</FormLabel>
+                    <FormLabel>Phone</FormLabel>
                     <FormControl>
                         <Input placeholder="(123) 456-7890" {...field} disabled={!user}/>
                     </FormControl>

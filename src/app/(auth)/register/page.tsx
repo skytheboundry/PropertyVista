@@ -54,11 +54,12 @@ function RegisterForm({ onSubmit }: { onSubmit: (data: UserFormData) => void }) 
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [phoneNumber, setPhoneNumber] = useState('');
     const [rechargeAmount, setRechargeAmount] = useState('10');
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        onSubmit({ name, email, password, rechargeAmount: Number(rechargeAmount) });
+        onSubmit({ name, email, password, phoneNumber, rechargeAmount: Number(rechargeAmount) });
     };
 
     return (
@@ -86,6 +87,10 @@ function RegisterForm({ onSubmit }: { onSubmit: (data: UserFormData) => void }) 
                             <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
                         </div>
                         <div className="grid gap-2">
+                            <Label htmlFor="phoneNumber">Phone Number</Label>
+                            <Input id="phoneNumber" type="tel" placeholder="+91 12345 67890" required value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
+                        </div>
+                        <div className="grid gap-2">
                             <Label htmlFor="rechargeAmount">Initial Wallet Recharge (₹)</Label>
                             <Input id="rechargeAmount" type="number" required value={rechargeAmount} onChange={(e) => setRechargeAmount(e.target.value)} min="10" />
                         </div>
@@ -104,4 +109,3 @@ function RegisterForm({ onSubmit }: { onSubmit: (data: UserFormData) => void }) 
         </Card>
     );
 }
-

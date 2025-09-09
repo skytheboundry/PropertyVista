@@ -11,12 +11,13 @@ import type { User as FirebaseUser } from 'firebase/auth';
 // Extend the Firebase User type to include our custom fields
 export interface User extends FirebaseUser {
   walletBalance: number;
+  phoneNumber: string;
 }
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  signUp: (email: string, password: string, displayName: string, rechargeAmount: number) => Promise<void>;
+  signUp: (email: string, password: string, displayName: string, phoneNumber: string, rechargeAmount: number) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   updateUserBalance: (uid: string, newBalance: number) => Promise<void>;
@@ -40,7 +41,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           } else {
             // This might happen if the user exists in Auth but not in DB.
             // We can decide how to handle this, for now, just set basic user.
-            setUser({ ...firebaseUser, walletBalance: 0 });
+            setUser({ ...firebaseUser, walletBalance: 0, phoneNumber: '' });
           }
         } else {
           setUser(null);
@@ -59,7 +60,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const signUp = async (email: string, password: string, displayName: string, rechargeAmount: number) => {
+  const signUp = async (email: string, password: string, displayName: string, phoneNumber: string, rechargeAmount: number) => {
     try {
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         const firebaseUser = userCredential.user;
@@ -69,6 +70,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         const userData = {
         displayName,
         email,
+        phoneNumber,
         walletBalance: rechargeAmount,
         };
         await set(userRef, userData);
@@ -97,6 +99,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         const userData = {
             displayName: firebaseUser.displayName,
             email: firebaseUser.email,
+            phoneNumber: '',
             walletBalance: 0, // Default balance
         };
         await set(ref(db, 'users/' + firebaseUser.uid), userData);
