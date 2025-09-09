@@ -59,7 +59,14 @@ export function Header() {
               </Link>
             ))}
           </nav>
-          <Button>Contact Us</Button>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" asChild>
+                <Link href="/login">Sign In</Link>
+            </Button>
+            <Button asChild>
+                <Link href="/register">Register</Link>
+            </Button>
+          </div>
         </div>
       </div>
     </header>
