@@ -1,3 +1,4 @@
+
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -40,8 +41,8 @@ export default function ContactForm() {
   function onSubmit(values: z.infer<typeof formSchema>) {
     console.log(values);
     toast({
-      title: 'Inquiry Sent!',
-      description: 'An agent will get back to you shortly. Thank you!',
+      title: 'Payment Successful!',
+      description: 'Your inquiry has been sent. An agent will get back to you shortly.',
     });
     form.reset();
   }
@@ -107,7 +108,7 @@ export default function ContactForm() {
                     </FormItem>
                 )}
                 />
-                <Button type="submit" className="w-full">Send Inquiry</Button>
+                <Button type="submit" className="w-full">Pay ₹1 to Contact Agent</Button>
             </form>
             </Form>
       </CardContent>
