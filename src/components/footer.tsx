@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import { Facebook, Twitter, Instagram } from 'lucide-react';
 import { Logo } from './logo';
@@ -6,9 +7,11 @@ export function Footer() {
   return (
     <footer className="bg-secondary text-secondary-foreground">
       <div className="container py-12">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-5">
+        <div className="grid grid-cols-1 gap-8 text-center md:grid-cols-5 md:text-left">
           <div className="md:col-span-2">
-            <Logo />
+            <div className="flex justify-center md:justify-start">
+                <Logo />
+            </div>
             <p className="mt-4 text-sm text-muted-foreground">
               Your trusted partner in finding the perfect home.
             </p>

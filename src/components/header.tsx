@@ -45,7 +45,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-14 items-center">
+      <div className="container flex h-14 items-center justify-between">
         <div className="flex items-center">
           <div className="md:hidden mr-2">
             <Sheet>
@@ -78,19 +78,17 @@ export function Header() {
           </div>
         </div>
 
-        <div className="flex-1 flex items-center justify-center">
-            <nav className="hidden md:flex items-center gap-4 text-sm lg:gap-6">
-                {navLinks.map((link) => (
-                <Link
-                    key={link.href}
-                    href={link.href}
-                    className="font-medium text-muted-foreground transition-colors hover:text-foreground"
-                >
-                    {link.label}
-                </Link>
-                ))}
-            </nav>
-        </div>
+        <nav className="hidden md:flex items-center gap-4 text-sm lg:gap-6">
+            {navLinks.map((link) => (
+            <Link
+                key={link.href}
+                href={link.href}
+                className="font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+                {link.label}
+            </Link>
+            ))}
+        </nav>
 
         <div className="flex items-center gap-2">
             {user ? (
