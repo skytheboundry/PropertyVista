@@ -26,8 +26,9 @@ export function PropertyCard({ property }: PropertyCardProps) {
               src={property.images[0]}
               alt={`Image of ${property.title}`}
               data-ai-hint="house exterior"
-              fill
-              className="object-cover transition-transform duration-300 group-hover:scale-105"
+              width={400}
+              height={224}
+              className="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105"
             />
             <Badge className="absolute top-3 right-3 bg-accent text-accent-foreground">{ property.listingType === 'Rent' ? 'FOR RENT' : 'FOR SALE'}</Badge>
           </div>

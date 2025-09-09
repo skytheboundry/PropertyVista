@@ -36,7 +36,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-1 bg-secondary">
-        <div className="container py-8 md:py-12">
+        <div className="container mx-auto max-w-7xl py-8 md:py-12">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
             <div className="lg:col-span-2">
               <Card>
@@ -50,8 +50,9 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
                               src={src}
                               alt={`${property.title} - Image ${index + 1}`}
                               data-ai-hint="house interior"
-                              fill
-                              className="rounded-lg object-cover"
+                              width={1200}
+                              height={600}
+                              className="rounded-lg object-cover w-full h-full"
                             />
                           </div>
                         </CarouselItem>
