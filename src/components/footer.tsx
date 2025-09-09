@@ -6,14 +6,14 @@ export function Footer() {
   return (
     <footer className="bg-secondary text-secondary-foreground">
       <div className="container py-12">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
-          <div className="md:col-span-1">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-5">
+          <div className="md:col-span-2">
             <Logo />
             <p className="mt-4 text-sm text-muted-foreground">
               Your trusted partner in finding the perfect home.
             </p>
           </div>
-          <div className="grid grid-cols-1 gap-8 text-center sm:grid-cols-3 md:col-span-3">
+          <div className="grid grid-cols-1 gap-8 text-left sm:grid-cols-3 md:col-span-3">
             <div>
               <h3 className="font-semibold">Company</h3>
               <ul className="mt-4 space-y-2 text-sm">
