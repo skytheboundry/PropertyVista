@@ -5,7 +5,7 @@
 import Image from 'next/image';
 import { notFound, useParams } from 'next/navigation';
 import { BedDouble, Bath, LandPlot, MapPin, CheckCircle } from 'lucide-react';
-import { getPropertyById, getInquiry } from '@/lib/mock-data';
+import { getPropertyById, getConversationForProperty, getUserById } from '@/lib/mock-data';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import {
@@ -36,7 +36,8 @@ export default function PropertyDetailPage() {
   const [property, setProperty] = useState<Property | null>(null);
   const [loading, setLoading] = useState(true);
   const [isChatOpen, setIsChatOpen] = useState(false);
-  const [inquiryId, setInquiryId] = useState<string | null>(null);
+  const [conversationId, setConversationId] = useState<string | null>(null);
+  const [agent, setAgent] = useState<ConversationParticipant | null>(null);
   const { user } = useAuth();
   
   useEffect(() => {
@@ -45,12 +46,21 @@ export default function PropertyDetailPage() {
         if (id) {
             const prop = await getPropertyById(id);
             if (prop) {
-                setProperty(prop as Property);
-                // Check if an inquiry already exists
-                if (user) {
-                    const existingInquiry = await getInquiry(user.uid, id);
-                    if (existingInquiry) {
-                        setInquiryId(existingInquiry.id);
+                setProperty(prop);
+                const agentData = await getUserById(prop.userId);
+                if (agentData) {
+                    setAgent({
+                        uid: agentData.uid,
+                        displayName: agentData.displayName,
+                        photoURL: agentData.photoURL,
+                    });
+                }
+                
+                // Check if a conversation already exists
+                if (user && agentData) {
+                    const existingConvo = await getConversationForProperty(user.uid, agentData.uid, id);
+                    if (existingConvo) {
+                        setConversationId(existingConvo.id);
                     }
                 }
             }
@@ -64,25 +74,17 @@ export default function PropertyDetailPage() {
       return <div>Loading...</div>;
   }
 
-  if (!property) {
+  if (!property || !agent) {
     notFound();
   }
   
   const currencySymbol = currencySymbols[property.currency] || '$';
 
-  const handleInquirySuccess = (newInquiryId: string) => {
-      setInquiryId(newInquiryId);
+  const handleInquirySuccess = (newConversationId: string) => {
+      setConversationId(newConversationId);
       setIsChatOpen(true);
   };
   
-  // In a real app, you'd fetch the agent's full details.
-  // For now, we'll create a mock participant object for the agent.
-  const agentParticipant: ConversationParticipant = {
-      uid: 'agent', // The userId of the property owner would be here
-      displayName: 'Agent',
-      photoURL: null,
-  }
-
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
@@ -177,8 +179,8 @@ export default function PropertyDetailPage() {
 
             <div className="lg:col-span-1">
               <div className="sticky top-24">
-                <ContactForm propertyId={id} onInquirySuccess={handleInquirySuccess} />
-                {inquiryId && !isChatOpen && (
+                <ContactForm propertyId={id} agentId={property.userId} onInquirySuccess={handleInquirySuccess} />
+                {conversationId && !isChatOpen && (
                     <Button onClick={() => setIsChatOpen(true)} className="w-full mt-4">
                         Open Chat
                     </Button>
@@ -187,10 +189,10 @@ export default function PropertyDetailPage() {
             </div>
           </div>
         </div>
-        {isChatOpen && inquiryId && (
+        {isChatOpen && conversationId && (
             <ChatWindow 
-                conversationId={inquiryId} 
-                otherParticipant={agentParticipant}
+                conversationId={conversationId} 
+                otherParticipant={agent}
                 onClose={() => setIsChatOpen(false)}
             />
         )}

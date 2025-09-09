@@ -1,4 +1,5 @@
 
+
 import type { LucideIcon } from 'lucide-react';
 import type { User as AuthUser } from '@/context/auth-context';
 
@@ -112,4 +113,6 @@ export interface Conversation {
     lastMessage: ChatMessage | null;
     createdAt: number;
     updatedAt: number;
+    propertyId: string | null;
+    propertyTitle: string | null;
 }

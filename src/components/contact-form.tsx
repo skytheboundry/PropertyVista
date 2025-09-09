@@ -23,7 +23,9 @@ import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { useAuth } from '@/context/auth-context';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from './ui/alert-dialog';
-import { createInquiry, getInquiry } from '@/lib/mock-data';
+import { startOrGetConversation, sendChatMessage, getUserById } from '@/lib/mock-data';
+import type { ConversationParticipant } from '@/lib/types';
+
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -36,10 +38,11 @@ const CONTACT_COST = 1;
 
 interface ContactFormProps {
     propertyId: string;
-    onInquirySuccess: (inquiryId: string) => void;
+    agentId: string;
+    onInquirySuccess: (conversationId: string) => void;
 }
 
-export default function ContactForm({ propertyId, onInquirySuccess }: ContactFormProps) {
+export default function ContactForm({ propertyId, agentId, onInquirySuccess }: ContactFormProps) {
   const { toast } = useToast();
   const { user, loading, updateUserBalance } = useAuth();
   const [showRechargeDialog, setShowRechargeDialog] = useState(false);
@@ -64,17 +67,6 @@ export default function ContactForm({ propertyId, onInquirySuccess }: ContactFor
         });
         return;
     }
-
-    // Check if an inquiry already exists
-    const existingInquiry = await getInquiry(user.uid, propertyId);
-    if (existingInquiry) {
-        onInquirySuccess(existingInquiry.id);
-        toast({
-            title: 'Chat Opened',
-            description: 'You already have an active chat for this property.',
-        });
-        return;
-    }
     
     if (user.walletBalance < CONTACT_COST) {
         setShowRechargeDialog(true);
@@ -82,15 +74,40 @@ export default function ContactForm({ propertyId, onInquirySuccess }: ContactFor
     }
 
     try {
+        const agent = await getUserById(agentId);
+        if (!agent) {
+             throw new Error("Could not find the property agent.");
+        }
+
+        const userParticipant: ConversationParticipant = {
+            uid: user.uid,
+            displayName: user.displayName,
+            photoURL: user.photoURL,
+        };
+
+        const agentParticipant: ConversationParticipant = {
+            uid: agent.uid,
+            displayName: agent.displayName,
+            photoURL: agent.photoURL,
+        };
+
+        const conversationId = await startOrGetConversation(userParticipant, agentParticipant, propertyId);
+
+        // Check if this is a new conversation. If so, send the initial message.
+        // A simple check could be if there are existing messages, but for now we'll assume first contact sends message.
+        // A better check might be needed in a real app.
+        if (values.message) {
+            await sendChatMessage(conversationId, user.uid, values.message);
+        }
+
         await updateUserBalance(user.uid, user.walletBalance - CONTACT_COST);
-        const inquiryId = await createInquiry(user.uid, propertyId, values.message);
 
         toast({
-        title: 'Chat Started!',
-        description: `Your chat has been started. An agent will be with you shortly. ₹${CONTACT_COST} has been deducted from your wallet.`,
+            title: 'Chat Started!',
+            description: `Your chat has been started. An agent will be with you shortly. ₹${CONTACT_COST} has been deducted from your wallet.`,
         });
         form.reset();
-        onInquirySuccess(inquiryId);
+        onInquirySuccess(conversationId);
     } catch (error: any) {
         toast({
             variant: 'destructive',

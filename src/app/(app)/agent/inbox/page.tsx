@@ -1,49 +1,50 @@
 
+
 'use client';
 
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { getAllInquiries } from '@/lib/mock-data';
-import type { Inquiry, ChatMessage } from '@/lib/types';
-import { useAuth, User } from '@/context/auth-context';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { getAgentConversations } from '@/lib/mock-data';
+import type { Conversation, ChatMessage } from '@/lib/types';
+import { useAuth } from '@/context/auth-context';
 import ChatWindow from '@/components/chat-window';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { Inbox, MessageSquare } from 'lucide-react';
 import AgentChatWindow from '@/components/agent-chat-window';
 
-interface FullInquiry extends Inquiry {
-    propertyTitle?: string;
-    userName?: string;
-    userInitials?: string;
-}
-
 export default function AgentInboxPage() {
-    const [inquiries, setInquiries] = useState<FullInquiry[]>([]);
-    const [selectedInquiry, setSelectedInquiry] = useState<FullInquiry | null>(null);
+    const [conversations, setConversations] = useState<Conversation[]>([]);
+    const [selectedConversation, setSelectedConversation] = useState<Conversation | null>(null);
     const [loading, setLoading] = useState(true);
-    const { user } = useAuth(); // Using auth to check if an agent is logged in
+    const { user } = useAuth(); // Agent's user object
 
     useEffect(() => {
-        async function fetchInquiries() {
+        async function fetchConversations() {
+            if (!user) return;
             setLoading(true);
-            const allInquiries = await getAllInquiries();
-            setInquiries(allInquiries);
+            const agentConvos = await getAgentConversations(user.uid);
+            setConversations(agentConvos);
             setLoading(false);
         }
 
-        fetchInquiries();
-    }, []);
+        fetchConversations();
+    }, [user]);
 
-    const getLastMessage = (messages: { [messageId: string]: ChatMessage }): ChatMessage | null => {
-        if (!messages) return null;
-        const messageArray = Object.values(messages);
-        if (messageArray.length === 0) return null;
-        return messageArray.sort((a, b) => b.timestamp - a.timestamp)[0];
+    const getOtherParticipant = (convo: Conversation) => {
+        if (!user) return null;
+        return convo.participants.find(p => p.uid !== user.uid);
     }
     
+    const getInitials = (name: string | null) => {
+        if (!name) return '?';
+        return name.split(' ').map(n => n[0]).join('').toUpperCase();
+    }
+
+    const otherParticipantForSelected = selectedConversation ? getOtherParticipant(selectedConversation) : null;
+
     return (
         <div className="flex min-h-screen flex-col">
             <Header />
@@ -62,33 +63,34 @@ export default function AgentInboxPage() {
                         <div className="grid grid-cols-1 md:grid-cols-3 h-full">
                             <div className="md:col-span-1 border-r h-full flex flex-col">
                                 <CardHeader>
-                                    <CardTitle>All Inquiries</CardTitle>
+                                    <CardTitle>All Conversations</CardTitle>
                                 </CardHeader>
                                 <ScrollArea className="flex-1">
                                     <CardContent className="p-0">
                                         {loading ? (
-                                            <p className="p-6 text-center">Loading inquiries...</p>
-                                        ) : inquiries.length === 0 ? (
-                                            <p className="p-6 text-center text-muted-foreground">No inquiries yet.</p>
+                                            <p className="p-6 text-center">Loading conversations...</p>
+                                        ) : conversations.length === 0 ? (
+                                            <p className="p-6 text-center text-muted-foreground">No conversations yet.</p>
                                         ) : (
                                             <div className="space-y-1">
-                                                {inquiries.map((inquiry) => {
-                                                    const lastMessage = getLastMessage(inquiry.messages);
+                                                {conversations.map((convo) => {
+                                                    const otherParticipant = getOtherParticipant(convo);
                                                     return (
                                                         <button
-                                                            key={inquiry.id}
-                                                            className={`w-full text-left p-4 hover:bg-muted ${selectedInquiry?.id === inquiry.id ? 'bg-muted' : ''}`}
-                                                            onClick={() => setSelectedInquiry(inquiry)}
+                                                            key={convo.id}
+                                                            className={`w-full text-left p-4 hover:bg-muted ${selectedConversation?.id === convo.id ? 'bg-muted' : ''}`}
+                                                            onClick={() => setSelectedConversation(convo)}
                                                         >
                                                             <div className="flex items-center gap-4">
                                                                 <Avatar className="h-10 w-10">
-                                                                    <AvatarFallback>{inquiry.userInitials || 'U'}</AvatarFallback>
+                                                                    <AvatarImage src={otherParticipant?.photoURL || undefined} />
+                                                                    <AvatarFallback>{getInitials(otherParticipant?.displayName || null)}</AvatarFallback>
                                                                 </Avatar>
                                                                 <div className="flex-1 truncate">
-                                                                    <p className="font-semibold truncate">{inquiry.userName}</p>
-                                                                    <p className="text-sm text-muted-foreground truncate">{inquiry.propertyTitle}</p>
+                                                                    <p className="font-semibold truncate">{otherParticipant?.displayName}</p>
+                                                                    <p className="text-sm text-muted-foreground truncate">{convo.propertyTitle || 'Direct Message'}</p>
                                                                     <p className="text-sm text-muted-foreground truncate italic">
-                                                                        {lastMessage?.text}
+                                                                        {convo.lastMessage?.text}
                                                                     </p>
                                                                 </div>
                                                             </div>
@@ -101,9 +103,9 @@ export default function AgentInboxPage() {
                                 </ScrollArea>
                             </div>
                             <div className="md:col-span-2 h-full flex flex-col items-center justify-center">
-                                {selectedInquiry ? (
+                                {selectedConversation && otherParticipantForSelected ? (
                                      <div className="w-full h-full flex flex-col">
-                                        <AgentChatWindow key={selectedInquiry.id} inquiryId={selectedInquiry.id} />
+                                        <ChatWindow key={selectedConversation.id} conversationId={selectedConversation.id} otherParticipant={otherParticipantForSelected} />
                                     </div>
                                 ) : (
                                     <div className="text-center text-muted-foreground">

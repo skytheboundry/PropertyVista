@@ -175,35 +175,51 @@ export async function addServiceQuery(queryData: Omit<ServiceQuery, 'createdAt' 
   return newQueryRef.key!;
 }
 
-// --- Inquiries and Chat ---
-export async function createInquiry(userId: string, propertyId: string, initialMessage: string): Promise<string> {
-    const inquiriesRef = ref(db, 'inquiries');
-    const newInquiryRef = push(inquiriesRef);
-    const inquiryId = newInquiryRef.key!;
-    
-    const initialMessageRef = push(ref(db, `inquiries/${inquiryId}/messages`));
-    const initialMessageId = initialMessageRef.key!;
+// --- Chat & Conversations ---
 
-    const newInquiry: Inquiry = {
-        id: inquiryId,
-        userId,
-        propertyId,
-        createdAt: Date.now(),
-        messages: {
-            [initialMessageId]: {
-                id: initialMessageId,
-                conversationId: inquiryId,
-                senderId: userId,
-                text: initialMessage,
-                timestamp: Date.now(),
-            }
+export async function getUserById(userId: string): Promise<User | null> {
+    try {
+        const userSnapshot = await get(child(dbRef, `users/${userId}`));
+        if (userSnapshot.exists()) {
+            return { ...userSnapshot.val(), uid: userId } as User;
         }
-    };
-    
-    await set(newInquiryRef, newInquiry);
-    
-    return inquiryId;
+        return null;
+    } catch (error) {
+        console.error("Error fetching user by ID from RTDB: ", error);
+        return null;
+    }
 }
+
+export async function startOrGetConversation(user1: ConversationParticipant, user2: ConversationParticipant, propertyId?: string): Promise<string> {
+    const participantIds = [user1.uid, user2.uid].sort();
+    
+    // If a propertyId is provided, it's a unique inquiry. Otherwise, it's a general user-to-user chat.
+    const conversationId = propertyId 
+        ? `${participantIds[0]}-${participantIds[1]}-${propertyId}` 
+        : participantIds.join('-');
+
+    const conversationRef = ref(db, `conversations/${conversationId}`);
+    const snapshot = await get(conversationRef);
+
+    if (!snapshot.exists()) {
+        // Create a new conversation
+        const property = propertyId ? await getPropertyById(propertyId) : null;
+        const newConversation: Conversation = {
+            id: conversationId,
+            participantIds,
+            participants: [user1, user2],
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+            lastMessage: null,
+            propertyId: propertyId || null,
+            propertyTitle: property?.title || null,
+        };
+        await set(conversationRef, newConversation);
+    }
+
+    return conversationId;
+}
+
 
 export async function sendChatMessage(conversationId: string, senderId: string, text: string): Promise<string> {
     const messagesRef = ref(db, `conversations/${conversationId}/messages`);
@@ -247,98 +263,12 @@ export function listenToChatMessages(conversationId: string, callback: (messages
     return unsubscribe;
 }
 
-export async function getInquiry(userId: string, propertyId: string): Promise<Inquiry | null> {
-    const inquiriesRef = ref(db, 'inquiries');
-    const snapshot = await get(inquiriesRef);
-
-    if (snapshot.exists()) {
-        const inquiries = snapshot.val();
-        const allInquiries = Object.values(inquiries) as Inquiry[];
-        const existingInquiry = allInquiries.find(inq => inq.userId === userId && inq.propertyId === propertyId);
-        return existingInquiry || null;
-    }
-    return null;
-}
-
-async function getUserById(userId: string): Promise<User | null> {
-    try {
-        const userSnapshot = await get(child(dbRef, `users/${userId}`));
-        if (userSnapshot.exists()) {
-            return userSnapshot.val() as User;
-        }
-        return null;
-    } catch (error) {
-        console.error("Error fetching user by ID from RTDB: ", error);
-        return null;
-    }
-}
-
-
-export async function getAllInquiries(): Promise<(Inquiry & { propertyTitle?: string; userName?: string, userInitials?: string })[]> {
-    const inquiriesRef = ref(db, 'inquiries');
-    const snapshot = await get(inquiriesRef);
-
-    if (!snapshot.exists()) {
-        return [];
-    }
-
-    const inquiriesData = snapshot.val();
-    const inquiriesList = Object.values(inquiriesData) as Inquiry[];
-
-    // Enrich inquiries with property and user details
-    const enrichedInquiries = await Promise.all(
-        inquiriesList.map(async (inquiry) => {
-            const property = await getPropertyById(inquiry.propertyId);
-            const user = await getUserById(inquiry.userId);
-            const userName = user?.displayName || 'Unknown User';
-            const userInitials = userName.split(' ').map(n => n[0]).join('');
-
-            return {
-                ...inquiry,
-                propertyTitle: property?.title || 'Unknown Property',
-                userName,
-                userInitials
-            };
-        })
-    );
-
-    return enrichedInquiries.sort((a, b) => b.createdAt - a.createdAt);
-}
-
-
-// --- User-to-User Conversations ---
-
-export async function getAllUsers(currentUserId: string): Promise<User[]> {
-    const usersSnapshot = await get(child(dbRef, 'users'));
-    if (!usersSnapshot.exists()) {
-        return [];
-    }
-    const allUsers: User[] = Object.values(usersSnapshot.val());
-    // Filter out the current user from the list
-    return allUsers.filter(user => user.uid !== currentUserId);
-}
-
-export async function startOrGetConversation(user1: ConversationParticipant, user2: ConversationParticipant): Promise<string> {
-    const participantIds = [user1.uid, user2.uid].sort();
-    const conversationId = participantIds.join('-');
-
+export async function getConversationForProperty(userId: string, agentId: string, propertyId: string): Promise<Conversation | null> {
+    const participantIds = [userId, agentId].sort();
+    const conversationId = `${participantIds[0]}-${participantIds[1]}-${propertyId}`;
     const conversationRef = ref(db, `conversations/${conversationId}`);
     const snapshot = await get(conversationRef);
-
-    if (!snapshot.exists()) {
-        // Create a new conversation
-        const newConversation: Conversation = {
-            id: conversationId,
-            participantIds,
-            participants: [user1, user2],
-            createdAt: Date.now(),
-            updatedAt: Date.now(),
-            lastMessage: null,
-        };
-        await set(conversationRef, newConversation);
-    }
-
-    return conversationId;
+    return snapshot.exists() ? snapshot.val() as Conversation : null;
 }
 
 export async function getConversationById(conversationId: string): Promise<Conversation | null> {
@@ -361,10 +291,48 @@ export async function getUserConversations(userId: string): Promise<Conversation
     const userConversations = allConversations.filter(convo => 
         convo.participantIds.includes(userId)
     );
-
+    
     // Sort by most recently updated
     return userConversations.sort((a, b) => b.updatedAt - a.updatedAt);
 }
+
+export async function getAgentConversations(agentId: string): Promise<Conversation[]> {
+    const conversationsRef = ref(db, 'conversations');
+    const snapshot = await get(conversationsRef);
+     if (!snapshot.exists()) {
+        return [];
+    }
+
+    const allConversations: Conversation[] = Object.values(snapshot.val());
+    
+    // Filter conversations where the agent is a participant
+    const agentConversations = allConversations.filter(convo => 
+        convo.participantIds.includes(agentId)
+    );
+    
+    // Enrich with user details
+    const enrichedConversations = await Promise.all(agentConversations.map(async (convo) => {
+        const otherUserId = convo.participantIds.find(id => id !== agentId);
+        if (!otherUserId) return convo; // Should not happen
+
+        const user = await getUserById(otherUserId);
+        const otherParticipant = convo.participants.find(p => p.uid === otherUserId);
+        if (user && otherParticipant) {
+            otherParticipant.displayName = user.displayName;
+            otherParticipant.photoURL = user.photoURL;
+        }
+
+        return {
+            ...convo,
+            participants: [...convo.participants] // new array to trigger re-render
+        };
+    }));
+
+
+    // Sort by most recently updated
+    return enrichedConversations.sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
 
 
 // --- Global Data Fetching ---
