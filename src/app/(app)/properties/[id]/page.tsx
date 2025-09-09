@@ -189,7 +189,7 @@ export default function PropertyDetailPage() {
             </div>
           </div>
         </div>
-        {isChatOpen && conversationId && (
+        {isChatOpen && conversationId && agent && (
             <ChatWindow 
                 conversationId={conversationId} 
                 otherParticipant={agent}
