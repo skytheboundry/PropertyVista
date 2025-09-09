@@ -8,6 +8,7 @@ const navLinks = [
   { href: '/properties', label: 'Properties' },
   { href: '/map', label: 'Map' },
   { href: '/services', label: 'Services' },
+  { href: '/development', label: 'Development' },
   { href: '/generate-description', label: 'AI Tool' },
 ];
 
