@@ -4,6 +4,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -19,6 +21,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { useAuth } from '@/context/auth-context';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from './ui/alert-dialog';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -27,9 +30,13 @@ const formSchema = z.object({
   message: z.string().min(10, { message: 'Message must be at least 10 characters.' }),
 });
 
+const CONTACT_COST = 1;
+
 export default function ContactForm() {
   const { toast } = useToast();
   const { user, loading, updateUserBalance } = useAuth();
+  const [showRechargeDialog, setShowRechargeDialog] = useState(false);
+  const router = useRouter();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -51,22 +58,18 @@ export default function ContactForm() {
         return;
     }
     
-    if (user.walletBalance < 1) {
-        toast({
-            variant: 'destructive',
-            title: 'Insufficient Balance',
-            description: 'You do not have enough balance to contact an agent. Please recharge your wallet.',
-        });
+    if (user.walletBalance < CONTACT_COST) {
+        setShowRechargeDialog(true);
         return;
     }
 
     try {
-        await updateUserBalance(user.uid, user.walletBalance - 1);
+        await updateUserBalance(user.uid, user.walletBalance - CONTACT_COST);
 
         console.log(values);
         toast({
         title: 'Enquiry Sent!',
-        description: 'Your inquiry has been sent. An agent will get back to you shortly. ₹1 has been deducted from your wallet.',
+        description: `Your inquiry has been sent. An agent will get back to you shortly. ₹${CONTACT_COST} has been deducted from your wallet.`,
         });
         form.reset();
     } catch (error: any) {
@@ -79,70 +82,88 @@ export default function ContactForm() {
   }
 
   return (
-    <Card>
-        <CardHeader>
-            <CardTitle>Contact Agent</CardTitle>
-            <CardDescription>Fill out the form to learn more about this property.</CardDescription>
-        </CardHeader>
-        <CardContent>
-            <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Name</FormLabel>
-                    <FormControl>
-                        <Input placeholder="John Doe" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
-                <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Email</FormLabel>
-                    <FormControl>
-                        <Input placeholder="john.doe@example.com" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
-                <FormField
-                control={form.control}
-                name="phone"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Phone (Optional)</FormLabel>
-                    <FormControl>
-                        <Input placeholder="(123) 456-7890" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
-                <FormField
-                control={form.control}
-                name="message"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Message</FormLabel>
-                    <FormControl>
-                        <Textarea className="min-h-[100px]" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
-                <Button type="submit" className="w-full" disabled={loading || !user}>Pay ₹1 to Contact Agent</Button>
-            </form>
-            </Form>
-      </CardContent>
-    </Card>
+    <>
+      <Card>
+          <CardHeader>
+              <CardTitle>Contact Agent</CardTitle>
+              <CardDescription>Fill out the form to learn more about this property.</CardDescription>
+          </CardHeader>
+          <CardContent>
+              <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                  <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                      <FormItem>
+                      <FormLabel>Name</FormLabel>
+                      <FormControl>
+                          <Input placeholder="John Doe" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                      </FormItem>
+                  )}
+                  />
+                  <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                      <FormItem>
+                      <FormLabel>Email</FormLabel>
+                      <FormControl>
+                          <Input placeholder="john.doe@example.com" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                      </FormItem>
+                  )}
+                  />
+                  <FormField
+                  control={form.control}
+                  name="phone"
+                  render={({ field }) => (
+                      <FormItem>
+                      <FormLabel>Phone (Optional)</FormLabel>
+                      <FormControl>
+                          <Input placeholder="(123) 456-7890" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                      </FormItem>
+                  )}
+                  />
+                  <FormField
+                  control={form.control}
+                  name="message"
+                  render={({ field }) => (
+                      <FormItem>
+                      <FormLabel>Message</FormLabel>
+                      <FormControl>
+                          <Textarea className="min-h-[100px]" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                      </FormItem>
+                  )}
+                  />
+                  <Button type="submit" className="w-full" disabled={loading || !user}>Pay ₹{CONTACT_COST} to Contact Agent</Button>
+              </form>
+              </Form>
+        </CardContent>
+      </Card>
+      <AlertDialog open={showRechargeDialog} onOpenChange={setShowRechargeDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Insufficient Balance</AlertDialogTitle>
+            <AlertDialogDescription>
+              Your wallet balance is too low to perform this action. Please add funds to continue.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => router.push('/recharge')}>
+              Recharge Now
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }

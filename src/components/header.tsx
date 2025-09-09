@@ -128,6 +128,12 @@ export function Header() {
                             <Wallet className="mr-2 h-4 w-4" />
                             <span>Wallet: ₹{user.walletBalance.toFixed(2)}</span>
                         </DropdownMenuItem>
+                         <DropdownMenuItem asChild className="cursor-pointer">
+                           <Link href="/recharge">
+                                <Wallet className="mr-2 h-4 w-4" />
+                                <span>Recharge Wallet</span>
+                            </Link>
+                        </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer">
                             Sign out

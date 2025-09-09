@@ -77,3 +77,7 @@ export interface ServiceQuery {
     location: string;
     createdAt: string;
 }
+
+export interface RechargeFormData {
+    rechargeAmount: number;
+}
