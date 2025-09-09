@@ -17,18 +17,18 @@ export default function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [rechargeAmount, setRechargeAmount] = useState('101');
+  const [rechargeAmount, setRechargeAmount] = useState('10');
   const { signUp } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (Number(rechargeAmount) <= 100) {
+    if (Number(rechargeAmount) < 10) {
         toast({
             variant: 'destructive',
             title: 'Invalid Amount',
-            description: 'Recharge amount must be greater than 100.',
+            description: 'Recharge amount must be at least ₹10.',
         });
         return;
     }
@@ -79,7 +79,7 @@ export default function RegisterPage() {
                         </div>
                         <div className="grid gap-2">
                             <Label htmlFor="rechargeAmount">Recharge Amount (₹)</Label>
-                            <Input id="rechargeAmount" type="number" required value={rechargeAmount} onChange={(e) => setRechargeAmount(e.target.value)} min="101" />
+                            <Input id="rechargeAmount" type="number" required value={rechargeAmount} onChange={(e) => setRechargeAmount(e.target.value)} min="10" />
                         </div>
                         <Button type="submit" className="w-full">
                             Create account

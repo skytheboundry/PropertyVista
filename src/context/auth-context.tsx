@@ -60,20 +60,28 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const signUp = async (email: string, password: string, displayName: string, rechargeAmount: number) => {
-    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-    const firebaseUser = userCredential.user;
-    await updateProfile(firebaseUser, { displayName });
-    
-    const userRef = ref(db, 'users/' + firebaseUser.uid);
-    const userData = {
-      displayName,
-      email,
-      walletBalance: rechargeAmount,
-    };
-    await set(userRef, userData);
-    
-    // Set the user state with the combined data
-    setUser({ ...firebaseUser, ...userData });
+    try {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const firebaseUser = userCredential.user;
+        await updateProfile(firebaseUser, { displayName });
+        
+        const userRef = ref(db, 'users/' + firebaseUser.uid);
+        const userData = {
+        displayName,
+        email,
+        walletBalance: rechargeAmount,
+        };
+        await set(userRef, userData);
+        
+        // Set the user state with the combined data
+        setUser({ ...firebaseUser, ...userData });
+    } catch (error: any) {
+        if (error.code === 'auth/email-already-in-use') {
+            throw new Error('This email address is already in use by another account.');
+        } else {
+            throw error;
+        }
+    }
   };
 
   const signIn = async (email: string, password: string) => {
