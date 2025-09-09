@@ -85,6 +85,7 @@ export async function getProperties(filters?: {
   priceRange?: string;
   userId?: string;
   limit?: number;
+  page?: number;
 }): Promise<Property[]> {
   try {
     const propertiesSnapshot = await get(child(dbRef, 'properties'));
@@ -121,7 +122,11 @@ export async function getProperties(filters?: {
           return p.price >= min;
         });
       }
-      if (filters.limit) {
+      if (filters.limit && filters.page) {
+        const startIndex = (filters.page - 1) * filters.limit;
+        const endIndex = startIndex + filters.limit;
+        properties = properties.slice(startIndex, endIndex);
+      } else if (filters.limit) {
         properties = properties.slice(0, filters.limit);
       }
     }
@@ -213,7 +218,7 @@ export async function getServices(): Promise<Service[]> {
 }
 
 export async function getPartners(): Promise<Partner[]> {
-    const snapshot = await get(child(dbRef, 'partners'));
+    const snapshot = await get(child(db_ref, 'partners'));
     return snapshot.exists() ? snapshot.val() : [];
 }
 

@@ -1,30 +1,48 @@
 
 'use client';
 
-import { Suspense, useState, useEffect, useCallback } from 'react';
+import { Suspense, useState, useEffect, useCallback, useRef } from 'react';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { getProperties } from '@/lib/mock-data';
 import { PropertyCard } from '@/components/property-card';
-import { Button } from '@/components/ui/button';
 import PropertyFilters from '@/components/property-filters';
-import type { Property, PropertyType, ListingType } from '@/lib/types';
+import type { Property, PropertyType } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
+
+const ITEMS_PER_PAGE = 20;
 
 function PropertiesContent() {
   const searchParams = useSearchParams();
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
+  const [hasMore, setHasMore] = useState(true);
+  const [page, setPage] = useState(1);
+  const [currentFilters, setCurrentFilters] = useState({
+    location: searchParams.get('location') || '',
+    propertyType: (searchParams.get('type') as PropertyType | 'All') || 'All',
+    priceRange: searchParams.get('price') || 'All',
+  });
 
-  const fetchProperties = useCallback(async (filters: {
-    location: string;
-    propertyType: PropertyType | 'All';
-    priceRange: string;
-  }) => {
+  const observer = useRef<IntersectionObserver>();
+
+  const fetchProperties = useCallback(async (filters: typeof currentFilters, pageNum: number) => {
     setLoading(true);
-    const props = await getProperties(filters);
-    setProperties(props);
+    const newProps = await getProperties({ ...filters, limit: ITEMS_PER_PAGE, page: pageNum });
+    
+    if (pageNum === 1) {
+      setProperties(newProps);
+    } else {
+      setProperties(prev => [...prev, ...newProps]);
+    }
+    
+    if (newProps.length < ITEMS_PER_PAGE) {
+      setHasMore(false);
+    } else {
+      setHasMore(true);
+    }
+
     setLoading(false);
   }, []);
 
@@ -34,15 +52,39 @@ function PropertiesContent() {
         propertyType: (searchParams.get('type') as PropertyType | 'All') || 'All',
         priceRange: searchParams.get('price') || 'All'
     };
-    fetchProperties(initialFilters);
+    setCurrentFilters(initialFilters);
+    setPage(1);
+    fetchProperties(initialFilters, 1);
   }, [searchParams, fetchProperties]);
+
+  const lastPropertyElementRef = useCallback((node: HTMLDivElement) => {
+    if (loading) return;
+    if (observer.current) observer.current.disconnect();
+    
+    observer.current = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting && hasMore) {
+        setPage(prevPage => {
+            const nextPage = prevPage + 1;
+            fetchProperties(currentFilters, nextPage);
+            return nextPage;
+        });
+      }
+    });
+
+    if (node) observer.current.observe(node);
+  }, [loading, hasMore, fetchProperties, currentFilters]);
+
 
   const handleSearch = (filters: {
     location: string;
     propertyType: PropertyType | 'All';
     priceRange: string;
   }) => {
-    fetchProperties(filters);
+    setCurrentFilters(filters);
+    setPage(1);
+    setProperties([]);
+    setHasMore(true);
+    fetchProperties(filters, 1);
   };
   
   return (
@@ -61,25 +103,28 @@ function PropertiesContent() {
             <PropertyFilters onSearch={handleSearch} />
           </div>
 
-          {loading ? (
+          {(loading && page === 1) ? (
               <div className="flex justify-center items-center h-64">
                   <Loader2 className="h-16 w-16 animate-spin text-primary" />
               </div>
           ) : (
             <>
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {properties.map((property) => (
-                  <PropertyCard key={property.id} property={property} />
-                ))}
+                {properties.map((property, index) => {
+                  if (properties.length === index + 1) {
+                    return <div ref={lastPropertyElementRef} key={property.id}><PropertyCard property={property} /></div>
+                  }
+                  return <PropertyCard key={property.id} property={property} />
+                })}
               </div>
-              {properties.length === 0 && (
-                  <div className="text-center py-16">
-                      <p className="text-lg text-muted-foreground">No properties match your criteria.</p>
+              {loading && page > 1 && (
+                  <div className="flex justify-center items-center pt-10">
+                    <Loader2 className="h-10 w-10 animate-spin text-primary" />
                   </div>
               )}
-              {properties.length > 0 && (
-                  <div className="mt-12 text-center">
-                  <Button size="lg">Load More</Button>
+              {properties.length === 0 && !loading && (
+                  <div className="text-center py-16">
+                      <p className="text-lg text-muted-foreground">No properties match your criteria.</p>
                   </div>
               )}
             </>
