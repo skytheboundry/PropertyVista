@@ -26,6 +26,7 @@ const navLinks = [
   { href: '/partners', label: 'Partners' },
   { href: '/careers', label: 'Careers' },
   { href: '/generate-description', label: 'AI Tool' },
+  { href: '/register-property', label: 'Register Property' },
 ];
 
 export function Header() {
