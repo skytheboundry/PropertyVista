@@ -67,7 +67,7 @@ export default function PropertyFilters({ onFilterChange }: PropertyFiltersProps
         <Select value={priceRange} onValueChange={setPriceRange}>
           <SelectTrigger className="h-12 bg-card">
             <SelectValue placeholder="Price Range" />
-          </Trigger>
+          </SelectTrigger>
           <SelectContent>
             <SelectItem value="All">Any Price</SelectItem>
             <SelectItem value="0-500000">$0 - $500,000</SelectItem>
