@@ -28,7 +28,7 @@ export default function PropertyFilters({ onFilterChange }: PropertyFiltersProps
   const searchParams = useSearchParams();
   const [location, setLocation] = useState(searchParams.get('location') || '');
   const [propertyType, setPropertyType] = useState<PropertyType | 'All'>((searchParams.get('type') as PropertyType) || 'All');
-  const [priceRange, setPriceRange] = useState(searchParams.get('price') || 'All');
+  const [priceRange, setPriceRange] = useState(search_params.get('price') || 'All');
 
   useEffect(() => {
     // Trigger filter on initial load if there are query params
