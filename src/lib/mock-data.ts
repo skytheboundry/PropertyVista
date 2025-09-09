@@ -99,20 +99,23 @@ export async function getProperties(filters?: {
       if (filters.userId) {
         properties = properties.filter(p => p.userId === filters.userId);
       }
-      if (filters.location) {
+      if (filters.location && filters.location.trim() !== '') {
         const loc = filters.location.toLowerCase();
         properties = properties.filter(p =>
-          p.address.toLowerCase().includes(loc) ||
-          p.city.toLowerCase().includes(loc)
+          (p.address && p.address.toLowerCase().includes(loc)) ||
+          (p.city && p.city.toLowerCase().includes(loc))
         );
       }
       if (filters.propertyType && filters.propertyType !== 'All') {
         properties = properties.filter(p => p.type === filters.propertyType);
       }
       if (filters.priceRange && filters.priceRange !== 'All') {
-        const [min, max] = filters.priceRange.split('-').map(Number);
+        const [minStr, maxStr] = filters.priceRange.split('-');
+        const min = Number(minStr);
+        const max = maxStr ? Number(maxStr) : Infinity;
+        
         properties = properties.filter(p => {
-          if (max) {
+          if (isFinite(max)) {
             return p.price >= min && p.price <= max;
           }
           return p.price >= min;
