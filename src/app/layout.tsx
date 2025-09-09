@@ -8,9 +8,6 @@ import { seedAllData } from '@/lib/mock-data';
 export const metadata: Metadata = {
   title: 'Vista Property',
   description: 'Find Your Dream Home with Vista Property',
-  icons: {
-    icon: null,
-  },
 };
 
 export default async function RootLayout({
