@@ -19,7 +19,7 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import ContactForm from '@/components/contact-form';
 import { Card, CardContent } from '@/components/ui/card';
-import type { Currency, Property } from '@/lib/types';
+import type { Currency, Property, ConversationParticipant } from '@/lib/types';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/context/auth-context';
 import ChatWindow from '@/components/chat-window';
@@ -74,6 +74,14 @@ export default function PropertyDetailPage() {
       setInquiryId(newInquiryId);
       setIsChatOpen(true);
   };
+  
+  // In a real app, you'd fetch the agent's full details.
+  // For now, we'll create a mock participant object for the agent.
+  const agentParticipant: ConversationParticipant = {
+      uid: 'agent', // The userId of the property owner would be here
+      displayName: 'Agent',
+      photoURL: null,
+  }
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -181,7 +189,8 @@ export default function PropertyDetailPage() {
         </div>
         {isChatOpen && inquiryId && (
             <ChatWindow 
-                inquiryId={inquiryId} 
+                conversationId={inquiryId} 
+                otherParticipant={agentParticipant}
                 onClose={() => setIsChatOpen(false)}
             />
         )}
