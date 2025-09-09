@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
   Select,
@@ -29,6 +29,12 @@ export default function PropertyFilters({ onSearch }: PropertyFiltersProps) {
   const [location, setLocation] = useState(searchParams.get('location') || '');
   const [propertyType, setPropertyType] = useState<PropertyType | 'All'>((searchParams.get('type') as PropertyType) || 'All');
   const [priceRange, setPriceRange] = useState(searchParams.get('price') || 'All');
+
+  useEffect(() => {
+    setLocation(searchParams.get('location') || '');
+    setPropertyType((searchParams.get('type') as PropertyType | 'All') || 'All');
+    setPriceRange(searchParams.get('price') || 'All');
+  }, [searchParams]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
