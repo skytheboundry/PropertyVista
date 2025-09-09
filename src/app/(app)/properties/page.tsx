@@ -10,6 +10,7 @@ import PropertyFilters from '@/components/property-filters';
 import type { Property, PropertyType } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
+import Image from 'next/image';
 
 const ITEMS_PER_PAGE = 20;
 
@@ -89,17 +90,30 @@ function PropertiesContent() {
   
   return (
     <main className="flex-1 bg-secondary">
-      <section id="properties" className="py-12 md:py-16">
-        <div className="container mx-auto">
-          <div className="text-center">
-            <h1 className="font-headline text-4xl font-bold md:text-5xl">
-              Find Your Perfect Property
-            </h1>
-            <p className="mt-2 text-muted-foreground max-w-xl mx-auto">
-              Use the filters below to browse our extensive collection of listings and find the home that's right for you.
-            </p>
+       <section className="relative w-full py-20">
+          <Image
+            src="https://picsum.photos/1800/400"
+            alt="Properties background"
+            data-ai-hint="cityscape buildings"
+            fill
+            className="object-cover"
+          />
+          <div className="absolute inset-0 bg-black/60" />
+          <div className="relative z-10 container mx-auto">
+            <div className="text-center text-white">
+              <h1 className="font-headline text-4xl font-bold md:text-5xl">
+                Find Your Perfect Property
+              </h1>
+              <p className="mt-2 max-w-xl mx-auto">
+                Use the filters below to browse our extensive collection of listings and find the home that's right for you.
+              </p>
+            </div>
           </div>
-          <div className="my-10">
+        </section>
+
+      <section id="properties" className="py-12 md:py-16 -mt-24 relative z-20">
+        <div className="container mx-auto">
+          <div className="mb-10">
             <PropertyFilters onSearch={handleSearch} />
           </div>
 
