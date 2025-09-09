@@ -4,35 +4,22 @@ import { Button } from '@/components/ui/button';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import PropertyFilters from '@/components/property-filters';
-import { getProperties } from '@/lib/mock-data';
+import { getProperties, getServices } from '@/lib/mock-data';
 import { PropertyCard } from '@/components/property-card';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { PiggyBank, ShieldCheck, FileCheck, Headset, ArrowRight } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+
+const icons: { [key: string]: LucideIcon } = {
+  PiggyBank,
+  ShieldCheck,
+  FileCheck,
+  Headset,
+};
 
 export default async function Home() {
   const featuredProperties = await getProperties({ limit: 6 });
-  const services = [
-    {
-      icon: PiggyBank,
-      title: 'Mortgage Services',
-      description: 'We help you find the best mortgage rates to finance your new home.',
-    },
-    {
-      icon: ShieldCheck,
-      title: 'Home Insurance',
-      description: 'Protect your investment with our comprehensive home insurance plans.',
-    },
-    {
-      icon: FileCheck,
-      title: 'Title Insurance',
-      description: 'Ensure your ownership is clear of any claims with our title insurance.',
-    },
-    {
-      icon: Headset,
-      title: '24/7 Support',
-      description: 'Our team is always available to assist you with any inquiries.',
-    },
-  ];
+  const services = await getServices();
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -94,19 +81,22 @@ export default async function Home() {
               </p>
             </div>
             <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
-              {services.map((service) => (
-                <Card key={service.title} className="text-center">
-                  <CardHeader>
-                    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
-                      <service.icon className="h-8 w-8" />
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <h3 className="text-xl font-bold">{service.title}</h3>
-                    <p className="mt-2 text-muted-foreground">{service.description}</p>
-                  </CardContent>
-                </Card>
-              ))}
+              {services.map((service) => {
+                const Icon = icons[service.icon];
+                return (
+                  <Card key={service.title} className="text-center">
+                    <CardHeader>
+                      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
+                        {Icon && <Icon className="h-8 w-8" />}
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <h3 className="text-xl font-bold">{service.title}</h3>
+                      <p className="mt-2 text-muted-foreground">{service.description}</p>
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
           </div>
         </section>

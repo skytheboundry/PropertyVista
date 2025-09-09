@@ -4,25 +4,17 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Briefcase, Construction, HardHat, Wrench } from "lucide-react";
 import Link from "next/link";
+import { getJobOpenings } from "@/lib/mock-data";
+import type { LucideIcon } from "lucide-react";
 
-export default function CareersPage() {
-  const jobOpenings = [
-    {
-      title: "Civil Engineers",
-      description: "Join our team of innovative engineers to design and oversee cutting-edge development projects.",
-      icon: HardHat,
-    },
-    {
-      title: "Builders & Construction Crew",
-      description: "We are looking for skilled builders and construction workers to bring our architectural visions to life.",
-      icon: Construction,
-    },
-    {
-      title: "Materials Procurement",
-      description: "Seeking specialists to manage the sourcing and supply of high-quality materials for our projects.",
-      icon: Wrench,
-    },
-  ];
+const icons: { [key: string]: LucideIcon } = {
+    HardHat,
+    Construction,
+    Wrench,
+};
+
+export default async function CareersPage() {
+  const jobOpenings = await getJobOpenings();
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -40,24 +32,27 @@ export default function CareersPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                {jobOpenings.map((job) => (
-                    <Card key={job.title}>
-                        <CardHeader className="items-center">
-                            <div className="p-4 bg-primary/10 rounded-full">
-                                <job.icon className="h-8 w-8 text-primary" />
-                            </div>
-                        </CardHeader>
-                        <CardContent className="text-center">
-                            <CardTitle className="text-xl font-headline">{job.title}</CardTitle>
-                            <p className="mt-2 text-muted-foreground">
-                                {job.description}
-                            </p>
-                            <Button asChild className="mt-6">
-                                <Link href="#">Apply Now</Link>
-                            </Button>
-                        </CardContent>
-                    </Card>
-                ))}
+                {jobOpenings.map((job) => {
+                    const Icon = icons[job.icon];
+                    return (
+                        <Card key={job.title}>
+                            <CardHeader className="items-center">
+                                <div className="p-4 bg-primary/10 rounded-full">
+                                    {Icon && <Icon className="h-8 w-8 text-primary" />}
+                                </div>
+                            </CardHeader>
+                            <CardContent className="text-center">
+                                <CardTitle className="text-xl font-headline">{job.title}</CardTitle>
+                                <p className="mt-2 text-muted-foreground">
+                                    {job.description}
+                                </p>
+                                <Button asChild className="mt-6">
+                                    <Link href="#">Apply Now</Link>
+                                </Button>
+                            </CardContent>
+                        </Card>
+                    );
+                })}
             </div>
 
             <Card className="mt-12 text-center">

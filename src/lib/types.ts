@@ -1,3 +1,5 @@
+import type { LucideIcon } from 'lucide-react';
+
 export type PropertyType = 'House' | 'Apartment' | 'Condo';
 
 export interface Property {
@@ -13,4 +15,22 @@ export interface Property {
   images: string[];
   description: string;
   keyFeatures: string[];
+}
+
+export interface Service {
+    title: string;
+    description: string;
+    icon: string;
+}
+
+export interface Partner {
+    title: string;
+    description: string;
+    icon: string;
+}
+
+export interface JobOpening {
+    title: string;
+    description: string;
+    icon: string;
 }

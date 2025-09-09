@@ -1,31 +1,19 @@
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { getServices } from '@/lib/mock-data';
 import { PiggyBank, ShieldCheck, FileCheck, Headset } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 
-export default function ServicesPage() {
-    const services = [
-    {
-      icon: PiggyBank,
-      title: 'Mortgage Services',
-      description: 'We help you find the best mortgage rates to finance your new home.',
-    },
-    {
-      icon: ShieldCheck,
-      title: 'Home Insurance',
-      description: 'Protect your investment with our comprehensive home insurance plans.',
-    },
-    {
-      icon: FileCheck,
-      title: 'Title Insurance',
-      description: 'Ensure your ownership is clear of any claims with our title insurance.',
-    },
-    {
-      icon: Headset,
-      title: '24/7 Support',
-      description: 'Our team is always available to assist you with any inquiries.',
-    },
-  ];
+const icons: { [key: string]: LucideIcon } = {
+  PiggyBank,
+  ShieldCheck,
+  FileCheck,
+  Headset,
+};
+
+export default async function ServicesPage() {
+    const services = await getServices();
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -37,11 +25,13 @@ export default function ServicesPage() {
               Our Services
             </h2>
             <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
-              {services.map((service) => (
+              {services.map((service) => {
+                const Icon = icons[service.icon];
+                return (
                 <Card key={service.title} className="text-center">
                   <CardHeader>
                     <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
-                      <service.icon className="h-8 w-8" />
+                      {Icon && <Icon className="h-8 w-8" />}
                     </div>
                   </CardHeader>
                   <CardContent>
@@ -49,7 +39,8 @@ export default function ServicesPage() {
                     <p className="mt-2 text-muted-foreground">{service.description}</p>
                   </CardContent>
                 </Card>
-              ))}
+              );
+            })}
             </div>
           </div>
         </section>

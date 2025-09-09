@@ -2,25 +2,17 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Building2, HardHat, Scale, Handshake } from "lucide-react";
+import { getPartners } from "@/lib/mock-data";
+import type { LucideIcon } from "lucide-react";
 
-export default function PartnersPage() {
-  const partners = [
-    {
-      title: "Partnered Companies",
-      description: "We collaborate with leading construction and development firms to deliver excellence.",
-      icon: Building2,
-    },
-    {
-      title: "Consulting Engineers",
-      description: "Our network of experienced civil engineers ensures structural integrity and innovative design.",
-      icon: HardHat,
-    },
-    {
-      title: "Legal Experts",
-      description: "We work with top-tier lawyers to navigate the complexities of real estate and development law.",
-      icon: Scale,
-    },
-  ];
+const icons: { [key: string]: LucideIcon } = {
+    Building2,
+    HardHat,
+    Scale,
+};
+
+export default async function PartnersPage() {
+  const partners = await getPartners();
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -38,21 +30,24 @@ export default function PartnersPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                {partners.map((partner) => (
-                    <Card key={partner.title}>
-                        <CardHeader className="items-center">
-                            <div className="p-4 bg-primary/10 rounded-full">
-                                <partner.icon className="h-8 w-8 text-primary" />
-                            </div>
-                        </CardHeader>
-                        <CardContent className="text-center">
-                            <CardTitle className="text-xl font-headline">{partner.title}</CardTitle>
-                            <p className="mt-2 text-muted-foreground">
-                                {partner.description}
-                            </p>
-                        </CardContent>
-                    </Card>
-                ))}
+                {partners.map((partner) => {
+                    const Icon = icons[partner.icon];
+                    return (
+                        <Card key={partner.title}>
+                            <CardHeader className="items-center">
+                                <div className="p-4 bg-primary/10 rounded-full">
+                                    {Icon && <Icon className="h-8 w-8 text-primary" />}
+                                </div>
+                            </CardHeader>
+                            <CardContent className="text-center">
+                                <CardTitle className="text-xl font-headline">{partner.title}</CardTitle>
+                                <p className="mt-2 text-muted-foreground">
+                                    {partner.description}
+                                </p>
+                            </CardContent>
+                        </Card>
+                    );
+                })}
             </div>
         </div>
       </main>

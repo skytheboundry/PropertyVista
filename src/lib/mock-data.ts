@@ -1,4 +1,4 @@
-import type { Property } from './types';
+import type { Property, Service, Partner, JobOpening } from './types';
 
 const properties: Property[] = [
   {
@@ -117,6 +117,65 @@ const properties: Property[] = [
   },
 ];
 
+const services: Service[] = [
+    {
+      title: 'Mortgage Services',
+      description: 'We help you find the best mortgage rates to finance your new home.',
+      icon: 'PiggyBank',
+    },
+    {
+      title: 'Home Insurance',
+      description: 'Protect your investment with our comprehensive home insurance plans.',
+      icon: 'ShieldCheck',
+    },
+    {
+      title: 'Title Insurance',
+      description: 'Ensure your ownership is clear of any claims with our title insurance.',
+      icon: 'FileCheck',
+    },
+    {
+      title: '24/7 Support',
+      description: 'Our team is always available to assist you with any inquiries.',
+      icon: 'Headset',
+    },
+];
+
+const partners: Partner[] = [
+    {
+      title: 'Partnered Companies',
+      description: 'We collaborate with leading construction and development firms to deliver excellence.',
+      icon: 'Building2',
+    },
+    {
+      title: 'Consulting Engineers',
+      description: 'Our network of experienced civil engineers ensures structural integrity and innovative design.',
+      icon: 'HardHat',
+    },
+    {
+      title: 'Legal Experts',
+      description: 'We work with top-tier lawyers to navigate the complexities of real estate and development law.',
+      icon: 'Scale',
+    },
+];
+
+const jobOpenings: JobOpening[] = [
+    {
+      title: 'Civil Engineers',
+      description: 'Join our team of innovative engineers to design and oversee cutting-edge development projects.',
+      icon: 'HardHat',
+    },
+    {
+      title: 'Builders & Construction Crew',
+      description: 'We are looking for skilled builders and construction workers to bring our architectural visions to life.',
+      icon: 'Construction',
+    },
+    {
+      title: 'Materials Procurement',
+      description: 'Seeking specialists to manage the sourcing and supply of high-quality materials for our projects.',
+      icon: 'Wrench',
+    },
+];
+
 export async function getProperties(options?: { limit?: number }): Promise<Property[]> {
   // Simulate network delay
   await new Promise((resolve) => setTimeout(resolve, 500));
@@ -130,4 +189,22 @@ export async function getPropertyById(id: string): Promise<Property | undefined>
   // Simulate network delay
   await new Promise((resolve) => setTimeout(resolve, 500));
   return properties.find((p) => p.id === id);
+}
+
+export async function getServices(): Promise<Service[]> {
+  // Simulate network delay
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  return services;
+}
+
+export async function getPartners(): Promise<Partner[]> {
+    // Simulate network delay
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    return partners;
+}
+
+export async function getJobOpenings(): Promise<JobOpening[]> {
+    // Simulate network delay
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    return jobOpenings;
 }
