@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
   Select,
@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Search } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import type { PropertyType } from '@/lib/types';
+import { debounce } from 'lodash';
 
 interface PropertyFiltersProps {
     onFilterChange: (filters: { 
@@ -30,27 +31,30 @@ export default function PropertyFilters({ onFilterChange }: PropertyFiltersProps
   const [propertyType, setPropertyType] = useState<PropertyType | 'All'>((searchParams.get('type') as PropertyType) || 'All');
   const [priceRange, setPriceRange] = useState(searchParams.get('price') || 'All');
 
-  useEffect(() => {
-    // Trigger filter on initial load if there are query params
-    onFilterChange({ location, propertyType, priceRange });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const debouncedFilterChange = useCallback(
+    debounce((filters) => onFilterChange(filters), 500),
+    [onFilterChange]
+  );
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    onFilterChange({ location, propertyType, priceRange });
-  };
+  useEffect(() => {
+    debouncedFilterChange({ location, propertyType, priceRange });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location, propertyType, priceRange]);
   
   return (
     <Card className="p-4 bg-background shadow-lg border-none">
-      <form onSubmit={handleSearch} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-center">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-center">
         <div className="lg:col-span-2">
-          <Input
-            placeholder="Search by location, city..."
-            className="h-12 bg-card"
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-          />
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+            <Input
+                placeholder="Search by location, city..."
+                className="h-12 bg-card pl-10"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+            />
+          </div>
         </div>
         <Select value={propertyType} onValueChange={(value) => setPropertyType(value as PropertyType | 'All')}>
           <SelectTrigger className="h-12 bg-card">
@@ -76,11 +80,7 @@ export default function PropertyFilters({ onFilterChange }: PropertyFiltersProps
             <SelectItem value="2000001">$2,000,001+</SelectItem>
           </SelectContent>
         </Select>
-        <Button size="lg" type="submit" className="h-12 w-full">
-          <Search className="mr-2 h-4 w-4" />
-          Search
-        </Button>
-      </form>
+      </div>
     </Card>
   );
 }

@@ -1,7 +1,7 @@
 
-import { ref, set, get, child, push, update, remove } from 'firebase/database';
+import { ref, set, get, child, push, update, remove, query, orderByChild, equalTo, startAt, endAt } from 'firebase/database';
 import { db } from './firebase';
-import type { Property, Service, Partner, JobOpening, NewProperty } from './types';
+import type { Property, Service, Partner, JobOpening, NewProperty, PropertyType } from './types';
 
 // --- Data for Seeding ---
 const services: Service[] = [
@@ -79,26 +79,54 @@ export async function addProperty(propertyData: NewProperty): Promise<string> {
     return newPropertyRef.key!;
 }
 
-
-export async function getProperties(options?: { limit?: number; userId?: string }): Promise<Property[]> {
+export async function getProperties(filters?: {
+  location?: string;
+  propertyType?: PropertyType | 'All';
+  priceRange?: string;
+  userId?: string;
+  limit?: number;
+}): Promise<Property[]> {
   try {
     const propertiesSnapshot = await get(child(dbRef, 'properties'));
-    if (propertiesSnapshot.exists()) {
-        let propertiesFromDb: Property[] = Object.values(propertiesSnapshot.val());
-
-        if (options?.userId) {
-            propertiesFromDb = propertiesFromDb.filter(p => p.userId === options.userId);
-        }
-        
-        if (options?.limit) {
-            return propertiesFromDb.slice(0, options.limit);
-        }
-        return propertiesFromDb;
-    }
-    return [];
-  } catch (error) {
-      console.error("Error fetching properties from RTDB: ", error);
+    if (!propertiesSnapshot.exists()) {
       return [];
+    }
+
+    let properties: Property[] = Object.values(propertiesSnapshot.val());
+
+    // Apply filters
+    if (filters) {
+      if (filters.userId) {
+        properties = properties.filter(p => p.userId === filters.userId);
+      }
+      if (filters.location) {
+        const loc = filters.location.toLowerCase();
+        properties = properties.filter(p =>
+          p.address.toLowerCase().includes(loc) ||
+          p.city.toLowerCase().includes(loc)
+        );
+      }
+      if (filters.propertyType && filters.propertyType !== 'All') {
+        properties = properties.filter(p => p.type === filters.propertyType);
+      }
+      if (filters.priceRange && filters.priceRange !== 'All') {
+        const [min, max] = filters.priceRange.split('-').map(Number);
+        properties = properties.filter(p => {
+          if (max) {
+            return p.price >= min && p.price <= max;
+          }
+          return p.price >= min;
+        });
+      }
+      if (filters.limit) {
+        properties = properties.slice(0, filters.limit);
+      }
+    }
+
+    return properties;
+  } catch (error) {
+    console.error("Error fetching properties from RTDB: ", error);
+    return [];
   }
 }
 
