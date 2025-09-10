@@ -10,14 +10,14 @@ import { Separator } from './ui/separator';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/context/auth-context';
 import { listenToSupportConversations } from '@/lib/mock-data';
-import type { Conversation, ChatMessage } from '@/lib/types';
+import type { Conversation } from '@/lib/types';
 import { Badge } from './ui/badge';
 
 const navLinks = [
   { href: '/admin', label: 'Dashboard', icon: Home, id: 'dashboard' },
   { href: '/admin/queries', label: 'Service Queries', icon: HelpCircle, id: 'queries' },
   { href: '/admin/users', label: 'Manage Users', icon: Users, id: 'users' },
-  { href: '/admin/support', label: 'Support', icon: LifeBuoy, id: 'support' },
+  { href: '/admin/support', label: 'Customer Support Chats', icon: LifeBuoy, id: 'support' },
 ];
 
 const bottomLinks = [
