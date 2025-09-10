@@ -13,6 +13,8 @@
 
 
 
+
+
 import { ref, set, get, child, push, update, remove, query, orderByChild, equalTo, startAt, endAt, onValue } from 'firebase/database';
 import { db } from './firebase';
 import type { Property, Service, Partner, JobOpening, NewProperty, PropertyType, ServiceQuery, Inquiry, ChatMessage, Conversation, ConversationParticipant, ConversationType } from './types';
@@ -177,11 +179,12 @@ export async function deleteProperty(id: string): Promise<void> {
 }
 
 // --- Service Queries ---
-export async function addServiceQuery(queryData: Omit<ServiceQuery, 'createdAt' | 'userId'> & { userId: string }): Promise<string> {
+export async function addServiceQuery(queryData: Omit<ServiceQuery, 'createdAt' | 'userId' | 'id'> & { userId: string }): Promise<string> {
   const queriesRef = ref(db, 'serviceQueries');
   const newQueryRef = push(queriesRef);
   const newQueryData: ServiceQuery = {
     ...queryData,
+    id: newQueryRef.key!,
     createdAt: new Date().toISOString(),
   };
   await set(newQueryRef, newQueryData);
@@ -263,9 +266,14 @@ export async function getOpenSupportTicketsCount(): Promise<number> {
     return 0;
 }
 
-async function createConversation(conversationId: string, user1: ConversationParticipant, user2: ConversationParticipant, type: ConversationType, propertyId?: string) {
+async function createConversation(conversationId: string, user1: ConversationParticipant, user2: ConversationParticipant, type: ConversationType, propertyId?: string, title?: string) {
     const conversationRef = ref(db, `conversations/${conversationId}`);
     const property = propertyId ? await getPropertyById(propertyId) : null;
+    let conversationTitle = title;
+    if(!conversationTitle) {
+      conversationTitle = property?.title || (type === 'support' ? 'Customer Support' : 'New Conversation');
+    }
+    
     const newConversation: Conversation = {
         id: conversationId,
         participantIds: [user1.uid, user2.uid].sort(),
@@ -274,7 +282,7 @@ async function createConversation(conversationId: string, user1: ConversationPar
         updatedAt: Date.now(),
         lastMessage: null,
         propertyId: propertyId || null,
-        propertyTitle: property?.title || (type === 'support' ? 'Customer Support' : null),
+        propertyTitle: conversationTitle,
         type: type,
         messages: {}
     };
@@ -304,6 +312,19 @@ export async function startSupportConversation(user: ConversationParticipant, ad
     }
     return conversationId;
 }
+
+export async function startOrGetSupportConversation(user: ConversationParticipant, admin: ConversationParticipant, title: string): Promise<string> {
+    const participantIds = [user.uid, admin.uid].sort();
+    const conversationId = `support-${participantIds[0]}-${participantIds[1]}`;
+    const conversationRef = ref(db, `conversations/${conversationId}`);
+    const snapshot = await get(conversationRef);
+
+    if (!snapshot.exists()) {
+        await createConversation(conversationId, user, admin, 'support', undefined, title);
+    }
+    return conversationId;
+}
+
 
 
 export async function sendChatMessage(conversationId: string, senderId: string, text: string): Promise<string> {
@@ -507,6 +528,8 @@ export async function getJobOpenings(): Promise<JobOpening[]> {
     const snapshot = await get(child(dbRef, 'jobOpenings'));
     return snapshot.exists() ? snapshot.val() : [];
 }
+
+
 
 
 

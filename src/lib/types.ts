@@ -70,6 +70,7 @@ export interface UserFormData {
 }
 
 export interface ServiceQuery {
+    id: string;
     userId: string;
     serviceTitle: string;
     name: string;
