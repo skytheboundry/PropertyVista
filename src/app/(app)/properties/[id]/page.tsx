@@ -188,13 +188,19 @@ export default function PropertyDetailPage() {
           </div>
         </div>
         {isChatOpen && conversation && agent && (
-            <ChatWindow 
-                conversation={conversation}
-                otherParticipant={agent}
-                onClose={() => setIsChatOpen(false)}
-            />
+            <div className="fixed bottom-4 right-4 z-50 w-96 h-[500px]">
+                <Card className="h-full w-full shadow-2xl flex flex-col">
+                    <ChatWindow 
+                        conversation={conversation}
+                        otherParticipant={agent}
+                        onClose={() => setIsChatOpen(false)}
+                    />
+                </Card>
+            </div>
         )}
       </main>
     </div>
   );
 }
+
+    

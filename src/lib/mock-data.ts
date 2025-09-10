@@ -523,3 +523,5 @@ export async function getJobOpenings(): Promise<JobOpening[]> {
 }
 
     
+
+    
