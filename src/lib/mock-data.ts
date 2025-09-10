@@ -185,16 +185,20 @@ export async function addServiceQuery(queryData: Omit<ServiceQuery, 'createdAt' 
   return newQueryRef.key!;
 }
 
-export async function getServiceQueries(): Promise<ServiceQuery[]> {
+export async function getServiceQueries(filters?: { userId: string }): Promise<ServiceQuery[]> {
     const queriesRef = ref(db, 'serviceQueries');
     const q = query(queriesRef, orderByChild('createdAt'));
     const snapshot = await get(q);
     if (!snapshot.exists()) {
         return [];
     }
-    const queriesData = snapshot.val();
-    const queriesArray = Object.values(queriesData) as ServiceQuery[];
-    return queriesArray.reverse(); // Reverse to get most recent first
+    let queriesData: ServiceQuery[] = Object.values(snapshot.val());
+
+    if(filters?.userId) {
+        queriesData = queriesData.filter(q => q.userId === filters.userId);
+    }
+    
+    return queriesData.reverse(); // Reverse to get most recent first
 }
 
 export async function getServiceQueriesCount(): Promise<number> {
@@ -239,6 +243,22 @@ export async function getUserById(userId: string): Promise<User | null> {
         return null;
     }
 }
+
+export async function getUsers(): Promise<User[]> {
+    try {
+        const usersRef = ref(db, 'users');
+        const snapshot = await get(usersRef);
+        if (snapshot.exists()) {
+            const usersData = snapshot.val();
+            return Object.keys(usersData).map(uid => ({ ...usersData[uid], uid }));
+        }
+        return [];
+    } catch (error) {
+        console.error("Error fetching users:", error);
+        return [];
+    }
+}
+
 
 export async function getTotalUsersCount(): Promise<number> {
     const usersRef = query(ref(db, 'users'), orderByChild('role'), equalTo('user'));
