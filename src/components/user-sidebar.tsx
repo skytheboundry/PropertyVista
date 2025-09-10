@@ -30,13 +30,18 @@ const moreLinks = [
     { href: '/generate-description', label: 'AI Tool'},
 ]
 
-export default function UserSidebar() {
+interface UserSidebarProps {
+  onLinkClick?: () => void;
+}
+
+export default function UserSidebar({ onLinkClick }: UserSidebarProps) {
   const pathname = usePathname();
   const { user, signOut } = useAuth();
   const router = useRouter();
 
   const handleSignOut = async () => {
     await signOut();
+    onLinkClick?.();
     router.push('/login');
   };
 
@@ -45,6 +50,10 @@ export default function UserSidebar() {
     return name.split(' ').map(n => n[0]).join('');
   }
 
+  const handleLinkClick = (href: string) => {
+    onLinkClick?.();
+    router.push(href);
+  };
 
   if (!user) return null;
 
@@ -62,6 +71,10 @@ export default function UserSidebar() {
               <Link
                 key={link.href}
                 href={link.href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleLinkClick(link.href)
+                }}
                 className={cn(
                   'flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary',
                   isActive && 'bg-muted text-primary'
@@ -82,7 +95,7 @@ export default function UserSidebar() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-56" align="start">
                     {moreLinks.map(link => (
-                        <DropdownMenuItem key={link.href} asChild>
+                        <DropdownMenuItem key={link.href} asChild onClick={onLinkClick}>
                             <Link href={link.href}>{link.label}</Link>
                         </DropdownMenuItem>
                     ))}
@@ -104,7 +117,7 @@ export default function UserSidebar() {
                 <LogOut className="h-4 w-4" />
             </Button>
         </div>
-        <Link href="/recharge" className="mt-4">
+        <Link href="/recharge" onClick={onLinkClick} className="mt-4 block">
           <div className="p-3 rounded-lg bg-secondary flex justify-between items-center hover:bg-secondary/80 transition-colors">
               <div>
                   <p className="text-sm font-medium">Wallet Balance</p>

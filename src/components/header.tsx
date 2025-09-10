@@ -42,6 +42,7 @@ export function Header() {
     const { user, signOut } = useAuth();
     const router = useRouter();
     const [unreadCount, setUnreadCount] = useState(0);
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
     useEffect(() => {
         if (!user) {
@@ -75,6 +76,8 @@ export function Header() {
 
     const mainNavLinks = navLinks.filter(l => !l.more && (!l.auth || user));
     const moreNavLinks = navLinks.filter(l => l.more && (!l.auth || user));
+
+    const closeMobileMenu = () => setIsMobileMenuOpen(false);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 dark:bg-slate-900/95 dark:border-slate-800">
@@ -111,7 +114,7 @@ export function Header() {
             )}
         </nav>
         <div className="flex items-center md:hidden">
-            <Sheet>
+            <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="dark:text-white">
                   <Menu className="h-6 w-6" />
@@ -122,7 +125,7 @@ export function Header() {
                 <SheetHeader className="p-4">
                   <SheetTitle className="sr-only">Main Menu</SheetTitle>
                 </SheetHeader>
-                <UserSidebar />
+                <UserSidebar onLinkClick={closeMobileMenu}/>
               </SheetContent>
             </Sheet>
         </div>
