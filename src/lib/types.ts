@@ -132,6 +132,10 @@ export interface User {
     walletBalance: number;
     phoneNumber: string;
     role: 'admin' | 'user';
+    gender?: 'Male' | 'Female' | 'Other';
+    address?: string;
+    city?: string;
+    country?: string;
 }
 
 export const GenerateSupportGreetingInputSchema = z.object({

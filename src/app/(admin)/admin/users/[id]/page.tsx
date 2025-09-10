@@ -7,7 +7,7 @@ import { getUserById, getProperties, getServiceQueries } from '@/lib/mock-data';
 import type { User, Property, ServiceQuery } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Loader2, Mail, Phone, Wallet, Home, HelpCircle } from 'lucide-react';
+import { Loader2, Mail, Phone, Wallet, Home, HelpCircle, User as UserIcon, MapPin } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { PropertyCard } from '@/components/property-card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -64,26 +64,40 @@ export default function UserDetailPage() {
     return (
         <div className="space-y-8">
             <Card>
-                <CardHeader className="flex flex-row items-center gap-6">
-                    <Avatar className="h-24 w-24">
-                        <AvatarImage src={user.photoURL || undefined} alt={user.displayName || ''} />
-                        <AvatarFallback className="text-3xl">{getInitials(user.displayName)}</AvatarFallback>
-                    </Avatar>
-                    <div>
-                        <CardTitle className="text-3xl">{user.displayName}</CardTitle>
-                        <CardDescription>
-                            <Badge variant={user.role === 'admin' ? 'destructive' : 'outline'}>{user.role}</Badge>
-                        </CardDescription>
-                         <div className="mt-4 flex flex-col gap-2 text-sm text-muted-foreground">
-                            <div className="flex items-center gap-2">
-                                <Mail className="h-4 w-4"/>
-                                <span>{user.email}</span>
-                            </div>
-                             <div className="flex items-center gap-2">
-                                <Phone className="h-4 w-4"/>
-                                <span>{user.phoneNumber}</span>
-                            </div>
-                         </div>
+                <CardHeader>
+                    <div className="flex items-center gap-6">
+                        <Avatar className="h-24 w-24">
+                            <AvatarImage src={user.photoURL || undefined} alt={user.displayName || ''} />
+                            <AvatarFallback className="text-3xl">{getInitials(user.displayName)}</AvatarFallback>
+                        </Avatar>
+                        <div>
+                            <CardTitle className="text-3xl">{user.displayName}</CardTitle>
+                            <CardDescription>
+                                <Badge variant={user.role === 'admin' ? 'destructive' : 'outline'}>{user.role}</Badge>
+                            </CardDescription>
+                             <div className="mt-4 flex flex-col gap-2 text-sm text-muted-foreground">
+                                <div className="flex items-center gap-2">
+                                    <Mail className="h-4 w-4"/>
+                                    <span>{user.email}</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <Phone className="h-4 w-4"/>
+                                    <span>{user.phoneNumber}</span>
+                                </div>
+                                {user.gender && (
+                                    <div className="flex items-center gap-2">
+                                        <UserIcon className="h-4 w-4"/>
+                                        <span>{user.gender}</span>
+                                    </div>
+                                )}
+                                {user.address && (
+                                     <div className="flex items-center gap-2">
+                                        <MapPin className="h-4 w-4"/>
+                                        <span>{user.address}, {user.city}, {user.country}</span>
+                                    </div>
+                                )}
+                             </div>
+                        </div>
                     </div>
                 </CardHeader>
                 <CardContent>

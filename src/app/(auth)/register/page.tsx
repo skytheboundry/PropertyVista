@@ -16,12 +16,17 @@ import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const formSchema = z.object({
-    name: z.string().min(1, 'Name is required'),
+    displayName: z.string().min(1, 'Name is required'),
     email: z.string().email('Invalid email address'),
     password: z.string().min(6, 'Password must be at least 6 characters'),
     phoneNumber: z.string().min(10, 'A valid phone number is required'),
+    gender: z.enum(['Male', 'Female', 'Other']).optional(),
+    address: z.string().optional(),
+    city: z.string().optional(),
+    country: z.string().optional(),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -35,7 +40,7 @@ export default function RegisterPage() {
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: '',
+      displayName: '',
       email: '',
       password: '',
       phoneNumber: '',
@@ -48,8 +53,14 @@ export default function RegisterPage() {
       await signUp(
           data.email, 
           data.password, 
-          data.name, 
-          data.phoneNumber,
+          {
+            displayName: data.displayName,
+            phoneNumber: data.phoneNumber,
+            gender: data.gender,
+            address: data.address,
+            city: data.city,
+            country: data.country
+          }
       );
       router.push('/');
       toast({
@@ -72,7 +83,7 @@ export default function RegisterPage() {
         <Logo />
       </header>
       <main className="flex-1 flex items-center justify-center py-12">
-        <Card className="w-full max-w-sm">
+        <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <div className="mb-4">
               <UserPlus className="mx-auto h-8 w-8 text-primary" />
@@ -87,13 +98,13 @@ export default function RegisterPage() {
           <CardContent>
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(handleDetailsSubmit)}>
-                <div className="grid gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <FormField
                         control={form.control}
-                        name="name"
+                        name="displayName"
                         render={({ field }) => (
                             <FormItem>
-                            <Label>Name</Label>
+                            <Label>Full Name</Label>
                             <FormControl>
                                 <Input placeholder="Max Robinson" {...field} />
                             </FormControl>
@@ -114,7 +125,7 @@ export default function RegisterPage() {
                             </FormItem>
                         )}
                     />
-                    <FormField
+                     <FormField
                         control={form.control}
                         name="password"
                         render={({ field }) => (
@@ -140,9 +151,72 @@ export default function RegisterPage() {
                             </FormItem>
                         )}
                     />
-                    <Button type="submit" className="w-full" disabled={isLoading}>
-                    {isLoading ? 'Processing...' : 'Create Account'}
-                    </Button>
+                    <FormField
+                        control={form.control}
+                        name="gender"
+                        render={({ field }) => (
+                            <FormItem>
+                                <Label>Gender</Label>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select gender (optional)" />
+                                    </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                    <SelectItem value="Male">Male</SelectItem>
+                                    <SelectItem value="Female">Female</SelectItem>
+                                    <SelectItem value="Other">Other</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="address"
+                        render={({ field }) => (
+                            <FormItem>
+                                <Label>Address (Optional)</Label>
+                                <FormControl>
+                                    <Input placeholder="123 Main St" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="city"
+                        render={({ field }) => (
+                            <FormItem>
+                                <Label>City (Optional)</Label>
+                                <FormControl>
+                                    <Input placeholder="New York" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="country"
+                        render={({ field }) => (
+                            <FormItem>
+                                <Label>Country (Optional)</Label>
+                                <FormControl>
+                                    <Input placeholder="USA" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <div className="md:col-span-2">
+                        <Button type="submit" className="w-full" disabled={isLoading}>
+                            {isLoading ? 'Processing...' : 'Create Account'}
+                        </Button>
+                    </div>
                 </div>
                 </form>
             </Form>

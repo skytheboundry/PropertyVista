@@ -14,11 +14,11 @@ import type { User } from '@/lib/types';
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  signUp: (email: string, password: string, displayName: string, phoneNumber: string) => Promise<void>;
+  signUp: (email: string, password: string, data: Omit<User, 'uid' | 'email' | 'photoURL' | 'walletBalance' | 'role'>) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   updateUserBalance: (uid: string, newBalance: number) => Promise<void>;
-  updateUserProfile: (uid: string, data: { displayName: string, phoneNumber: string }) => Promise<void>;
+  updateUserProfile: (uid: string, data: Partial<Omit<User, 'uid' | 'email' | 'photoURL' | 'walletBalance' | 'role'>>) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -68,38 +68,43 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const updateUserProfile = async (uid: string, data: { displayName: string, phoneNumber: string }) => {
-    const { displayName, phoneNumber } = data;
+  const updateUserProfile = async (uid: string, data: Partial<Omit<User, 'uid' | 'email' | 'photoURL' | 'walletBalance' | 'role'>>) => {
     if (!auth.currentUser || auth.currentUser.uid !== uid) {
         throw new Error("You can only update your own profile.");
     }
     
-    // Update Firebase Auth profile
-    await updateProfile(auth.currentUser, { displayName });
+    // Update Firebase Auth profile if displayName is being changed
+    if (data.displayName) {
+        await updateProfile(auth.currentUser, { displayName: data.displayName });
+    }
 
     // Update Realtime Database
     const userRef = ref(db, 'users/' + uid);
-    await update(userRef, { displayName, phoneNumber });
+    await update(userRef, data);
 
     // Update local state
     if (user && user.uid === uid) {
-        setUser({ ...user, displayName, phoneNumber });
+        setUser({ ...user, ...data });
     }
   };
 
-  const signUp = async (email: string, password: string, displayName: string, phoneNumber: string) => {
+  const signUp = async (email: string, password: string, data: Omit<User, 'uid' | 'email' | 'photoURL' | 'walletBalance' | 'role'>) => {
     try {
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         const firebaseUser = userCredential.user;
-        await updateProfile(firebaseUser, { displayName });
+        await updateProfile(firebaseUser, { displayName: data.displayName });
         
         const userRef = ref(db, 'users/' + firebaseUser.uid);
         const role = email === ADMIN_EMAIL ? 'admin' : 'user';
 
         const userData = {
-            displayName,
+            displayName: data.displayName,
             email,
-            phoneNumber,
+            phoneNumber: data.phoneNumber,
+            gender: data.gender,
+            address: data.address,
+            city: data.city,
+            country: data.country,
             walletBalance: 0, 
             role,
         };
@@ -108,7 +113,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setUser({ 
             uid: firebaseUser.uid,
             email: firebaseUser.email,
-            displayName: firebaseUser.displayName,
             photoURL: firebaseUser.photoURL,
             ...userData 
         });
