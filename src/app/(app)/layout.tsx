@@ -5,6 +5,7 @@ import { useAuth, AuthProvider } from '@/context/auth-context';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import SupportChatWidget from '@/components/support-chat-widget';
+import { Sidebar, SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 
 function AppLayoutContent({
   children,
@@ -26,10 +27,14 @@ function AppLayoutContent({
   }
 
   return (
-    <>
-        {children}
-        <SupportChatWidget />
-    </>
+    <SidebarProvider>
+        <Sidebar>
+        </Sidebar>
+        <SidebarInset>
+            {children}
+            <SupportChatWidget />
+        </SidebarInset>
+    </SidebarProvider>
   );
 }
 
