@@ -103,8 +103,8 @@ export default function AdminQueriesPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {queries.map((query) => (
-                                    <TableRow key={query.id}>
+                                {queries.map((query, index) => (
+                                    <TableRow key={`${query.id}-${index}`}>
                                         <TableCell>{format(new Date(query.createdAt), 'PPpp')}</TableCell>
                                         <TableCell>
                                             <Badge>{query.serviceTitle}</Badge>
