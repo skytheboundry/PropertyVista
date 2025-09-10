@@ -116,5 +116,5 @@ export interface Conversation {
     updatedAt: number;
     propertyId: string | null;
     propertyTitle: string | null;
-    unreadCounts: { [userId: string]: number };
+    unreadCounts?: { [userId: string]: number };
 }
