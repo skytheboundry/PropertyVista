@@ -106,6 +106,8 @@ export interface ConversationParticipant {
     photoURL: string | null;
 }
 
+export type ConversationType = 'inquiry' | 'support';
+
 export interface Conversation {
     id: string;
     participantIds: string[];
@@ -116,6 +118,7 @@ export interface Conversation {
     propertyId: string | null;
     propertyTitle: string | null;
     messages?: { [id: string]: ChatMessage };
+    type: ConversationType;
 }
 
 export interface User {

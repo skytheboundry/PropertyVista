@@ -93,9 +93,6 @@ export default function ContactForm({ propertyId, agentId, onInquirySuccess }: C
 
         const conversationId = await startOrGetConversation(userParticipant, agentParticipant, propertyId);
 
-        // Check if this is a new conversation. If so, send the initial message.
-        // A simple check could be if there are existing messages, but for now we'll assume first contact sends message.
-        // A better check might be needed in a real app.
         if (values.message) {
             await sendChatMessage(conversationId, user.uid, values.message);
         }

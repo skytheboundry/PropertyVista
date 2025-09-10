@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, HelpCircle, Users, Settings } from 'lucide-react';
+import { Home, HelpCircle, Users, Settings, LifeBuoy } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Logo } from './logo';
 import { Separator } from './ui/separator';
@@ -12,6 +12,7 @@ const navLinks = [
   { href: '/admin', label: 'Dashboard', icon: Home },
   { href: '/admin/queries', label: 'Service Queries', icon: HelpCircle },
   { href: '/admin/users', label: 'Manage Users', icon: Users },
+  { href: '/admin/support', label: 'Support', icon: LifeBuoy },
 ];
 
 const bottomLinks = [
@@ -29,7 +30,7 @@ export default function AdminSidebar() {
       <Separator />
       <nav className="flex-1 px-4 py-4 space-y-2">
         {navLinks.map((link) => {
-          const isActive = pathname === link.href;
+          const isActive = pathname.startsWith(link.href);
           const Icon = link.icon;
           return (
             <Link

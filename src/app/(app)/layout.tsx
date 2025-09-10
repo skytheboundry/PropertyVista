@@ -4,6 +4,7 @@
 import { useAuth } from '@/context/auth-context';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import SupportChatWidget from '@/components/support-chat-widget';
 
 export default function AppLayout({
   children,
@@ -24,5 +25,10 @@ export default function AppLayout({
     return null; 
   }
 
-  return <>{children}</>;
+  return (
+    <>
+        {children}
+        <SupportChatWidget />
+    </>
+  );
 }

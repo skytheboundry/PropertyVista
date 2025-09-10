@@ -8,6 +8,7 @@ import { Analytics } from "@vercel/analytics/next"
 export const metadata: Metadata = {
   title: 'Vista Property',
   description: 'Find Your Dream Home with Vista Property',
+  icons: [],
 };
 
 export default async function RootLayout({

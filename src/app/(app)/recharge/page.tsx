@@ -2,15 +2,26 @@
 'use client';
 
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { Wallet } from "lucide-react";
-import RechargeForm from '@/components/recharge-form';
-import type { RechargeFormData } from '@/lib/types';
 import { useAuth } from '@/context/auth-context';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import GenericUpiPayment from '@/components/generic-upi-payment';
+import { Button } from '@/components/ui/button';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent } from '@/components/ui/card';
+
+const formSchema = z.object({
+  rechargeAmount: z.coerce.number().min(10, { message: 'Recharge amount must be at least ₹10.' }),
+});
+type RechargeFormData = z.infer<typeof formSchema>;
+
 
 export default function RechargePage() {
   const [step, setStep] = useState<'details' | 'payment'>('details');
@@ -18,6 +29,13 @@ export default function RechargePage() {
   const { user, loading, updateUserBalance } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
+
+  const form = useForm<RechargeFormData>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      rechargeAmount: 10,
+    },
+  });
 
   if (loading) {
     return null; 
@@ -86,7 +104,32 @@ export default function RechargePage() {
                    }
                 </p>
             </div>
-          {step === 'details' && <RechargeForm onSubmit={handleDetailsSubmit} />}
+          {step === 'details' && (
+            <Card>
+                <CardContent className="p-6">
+                    <Form {...form}>
+                    <form onSubmit={form.handleSubmit(handleDetailsSubmit)} className="space-y-6">
+                        <FormField
+                            control={form.control}
+                            name="rechargeAmount"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Amount to Recharge (₹)</FormLabel>
+                                    <FormControl>
+                                        <Input type="number" min="10" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <Button type="submit" className="w-full">
+                            Proceed to Payment
+                        </Button>
+                    </form>
+                    </Form>
+              </CardContent>
+            </Card>
+          )}
           {step === 'payment' && formData && (
             <GenericUpiPayment
               amount={formData.rechargeAmount}

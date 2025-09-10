@@ -8,9 +8,10 @@
 
 
 
+
 import { ref, set, get, child, push, update, remove, query, orderByChild, equalTo, startAt, endAt, onValue } from 'firebase/database';
 import { db } from './firebase';
-import type { Property, Service, Partner, JobOpening, NewProperty, PropertyType, ServiceQuery, Inquiry, ChatMessage, Conversation, ConversationParticipant } from './types';
+import type { Property, Service, Partner, JobOpening, NewProperty, PropertyType, ServiceQuery, Inquiry, ChatMessage, Conversation, ConversationParticipant, ConversationType } from './types';
 import { User } from '@/context/auth-context';
 
 // --- Data for Seeding ---
@@ -197,6 +198,24 @@ export async function getServiceQueries(): Promise<ServiceQuery[]> {
 
 // --- Chat & Conversations ---
 
+export async function getAdminUser(): Promise<User | null> {
+    try {
+        const usersRef = ref(db, 'users');
+        const q = query(usersRef, orderByChild('role'), equalTo('admin'));
+        const snapshot = await get(q);
+        if (snapshot.exists()) {
+            // Assuming there is only one admin for now
+            const adminData = Object.values(snapshot.val())[0] as Omit<User, 'uid'>;
+            const adminId = Object.keys(snapshot.val())[0];
+            return { ...adminData, uid: adminId };
+        }
+        return null;
+    } catch (error) {
+        console.error("Error fetching admin user:", error);
+        return null;
+    }
+}
+
 export async function getUserById(userId: string): Promise<User | null> {
     try {
         const userSnapshot = await get(child(dbRef, `users/${userId}`));
@@ -210,33 +229,44 @@ export async function getUserById(userId: string): Promise<User | null> {
     }
 }
 
-export async function startOrGetConversation(user1: ConversationParticipant, user2: ConversationParticipant, propertyId?: string): Promise<string> {
-    const participantIds = [user1.uid, user2.uid].sort();
-    
-    // If a propertyId is provided, it's a unique inquiry. Otherwise, it's a general user-to-user chat.
-    const conversationId = propertyId 
-        ? `${participantIds[0]}-${participantIds[1]}-${propertyId}` 
-        : participantIds.join('-');
+async function createConversation(conversationId: string, user1: ConversationParticipant, user2: ConversationParticipant, type: ConversationType, propertyId?: string) {
+    const conversationRef = ref(db, `conversations/${conversationId}`);
+    const property = propertyId ? await getPropertyById(propertyId) : null;
+    const newConversation: Conversation = {
+        id: conversationId,
+        participantIds: [user1.uid, user2.uid].sort(),
+        participants: [user1, user2],
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        lastMessage: null,
+        propertyId: propertyId || null,
+        propertyTitle: property?.title || (type === 'support' ? 'Customer Support' : null),
+        type: type,
+    };
+    await set(conversationRef, newConversation);
+}
 
+export async function startOrGetConversation(user1: ConversationParticipant, user2: ConversationParticipant, propertyId: string): Promise<string> {
+    const participantIds = [user1.uid, user2.uid].sort();
+    const conversationId = `${participantIds[0]}-${participantIds[1]}-${propertyId}`;
     const conversationRef = ref(db, `conversations/${conversationId}`);
     const snapshot = await get(conversationRef);
 
     if (!snapshot.exists()) {
-        // Create a new conversation
-        const property = propertyId ? await getPropertyById(propertyId) : null;
-        const newConversation: Conversation = {
-            id: conversationId,
-            participantIds,
-            participants: [user1, user2],
-            createdAt: Date.now(),
-            updatedAt: Date.now(),
-            lastMessage: null,
-            propertyId: propertyId || null,
-            propertyTitle: property?.title || null,
-        };
-        await set(conversationRef, newConversation);
+        await createConversation(conversationId, user1, user2, 'inquiry', propertyId);
     }
+    return conversationId;
+}
 
+export async function startSupportConversation(user: ConversationParticipant, admin: ConversationParticipant): Promise<string> {
+    const participantIds = [user.uid, admin.uid].sort();
+    const conversationId = `support-${participantIds[0]}-${participantIds[1]}`;
+    const conversationRef = ref(db, `conversations/${conversationId}`);
+    const snapshot = await get(conversationRef);
+
+    if (!snapshot.exists()) {
+        await createConversation(conversationId, user, admin, 'support');
+    }
     return conversationId;
 }
 
@@ -359,6 +389,23 @@ export function listenToUserConversations(userId: string, callback: (conversatio
     return unsubscribe;
 }
 
+export function listenToSupportConversations(callback: (conversations: Conversation[]) => void) {
+    const conversationsRef = ref(db, 'conversations');
+    const supportQuery = query(conversationsRef, orderByChild('type'), equalTo('support'));
+
+    const unsubscribe = onValue(supportQuery, (snapshot) => {
+        if (snapshot.exists()) {
+            const supportConvosData = snapshot.val();
+            const convosArray = Object.values(supportConvosData) as Conversation[];
+            callback(convosArray.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)));
+        } else {
+            callback([]);
+        }
+    });
+
+    return unsubscribe;
+}
+
 
 // --- Global Data Fetching ---
 
@@ -412,5 +459,6 @@ export async function getJobOpenings(): Promise<JobOpening[]> {
     const snapshot = await get(child(dbRef, 'jobOpenings'));
     return snapshot.exists() ? snapshot.val() : [];
 }
+
 
 
