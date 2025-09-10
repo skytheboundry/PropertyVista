@@ -9,8 +9,10 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { listenToSupportConversations } from '@/lib/mock-data';
 import type { Conversation, ChatMessage } from '@/lib/types';
 import { formatDistanceToNow } from 'date-fns';
-import { LifeBuoy, Loader2 } from 'lucide-react';
+import { LifeBuoy, Loader2, ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 
 export default function AdminSupportPage() {
     const { user } = useAuth();
@@ -74,29 +76,30 @@ export default function AdminSupportPage() {
                                 const hasUnread = unreadCount > 0;
 
                                 return (
-                                    <li key={convo.id}>
-                                        <Link href={`/admin/support/${convo.id}`} 
-                                            className="block p-4 hover:bg-muted"
-                                        >
-                                            <div className="flex items-center gap-4">
-                                                <Avatar>
-                                                    <AvatarImage src={otherParticipant?.photoURL || undefined} />
-                                                    <AvatarFallback>{getInitials(otherParticipant?.displayName || null)}</AvatarFallback>
-                                                </Avatar>
-                                                <div className="flex-1">
-                                                    <div className="flex justify-between">
-                                                        <p className={cn("font-semibold", hasUnread && "font-bold")}>{otherParticipant?.displayName || 'Unknown User'}</p>
-                                                        <p className="text-sm text-muted-foreground">
-                                                            {convo.updatedAt && formatDistanceToNow(new Date(convo.updatedAt), { addSuffix: true })}
-                                                        </p>
-                                                    </div>
-                                                    <p className={cn("text-sm text-muted-foreground truncate", hasUnread && "font-bold text-foreground")}>
-                                                        {convo.lastMessage?.text || 'No messages yet...'}
+                                    <li key={convo.id} className="p-4 hover:bg-muted">
+                                        <div className="flex items-center gap-4">
+                                            <Avatar>
+                                                <AvatarImage src={otherParticipant?.photoURL || undefined} />
+                                                <AvatarFallback>{getInitials(otherParticipant?.displayName || null)}</AvatarFallback>
+                                            </Avatar>
+                                            <div className="flex-1">
+                                                <div className="flex justify-between">
+                                                    <p className={cn("font-semibold", hasUnread && "font-bold")}>{otherParticipant?.displayName || 'Unknown User'}</p>
+                                                    <p className="text-sm text-muted-foreground">
+                                                        {convo.updatedAt && formatDistanceToNow(new Date(convo.updatedAt), { addSuffix: true })}
                                                     </p>
                                                 </div>
-                                                {hasUnread && <div className="w-2.5 h-2.5 bg-blue-500 rounded-full"></div>}
+                                                <p className={cn("text-sm text-muted-foreground truncate", hasUnread && "font-bold text-foreground")}>
+                                                    {convo.lastMessage?.text || 'No messages yet...'}
+                                                </p>
                                             </div>
-                                        </Link>
+                                            {hasUnread && <Badge variant="destructive">{unreadCount} Unread</Badge>}
+                                            <Button asChild variant="outline" size="sm">
+                                                <Link href={`/admin/support/${convo.id}`}>
+                                                    View Chat <ArrowRight className="ml-2 h-4 w-4" />
+                                                </Link>
+                                            </Button>
+                                        </div>
                                     </li>
                                 );
                             })}
