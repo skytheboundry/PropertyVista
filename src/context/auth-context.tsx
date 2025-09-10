@@ -18,7 +18,7 @@ export interface User extends FirebaseUser {
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  signUp: (email: string, password: string, displayName: string, phoneNumber: string) => Promise<void>;
+  signUp: (email: string, password: string, displayName: string, phoneNumber: string, rechargeAmount: number) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   updateUserBalance: (uid: string, newBalance: number) => Promise<void>;
@@ -62,7 +62,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const signUp = async (email: string, password: string, displayName: string, phoneNumber: string) => {
+  const signUp = async (email: string, password: string, displayName: string, phoneNumber: string, rechargeAmount: number) => {
     try {
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         const firebaseUser = userCredential.user;
@@ -73,7 +73,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             displayName,
             email,
             phoneNumber,
-            walletBalance: 0, 
+            walletBalance: rechargeAmount, 
         };
         await set(userRef, userData);
         
@@ -95,7 +95,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                         displayName,
                         email,
                         phoneNumber,
-                        walletBalance: 0,
+                        walletBalance: rechargeAmount,
                     };
                     await set(userRef, userData);
                     setUser({ ...firebaseUser, ...userData });
@@ -104,7 +104,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                     throw new Error('This email address is already in use by another account.');
                 }
             } catch (signInError: any) {
-                // If sign-in fails (e.g., wrong password), throw the original error.
+                // If sign-in fails (e.g., wrong password for existing auth user), throw the original error.
                  throw new Error('This email address is already in use by another account.');
             }
         } else {
