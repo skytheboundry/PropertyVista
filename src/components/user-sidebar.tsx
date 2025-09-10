@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Home, Building2, Briefcase, Bot, LogOut, ChevronDown, Wallet, MessageSquare } from 'lucide-react';
+import { Home, Building2, Briefcase, Bot, LogOut, ChevronDown, Wallet, MessageSquare, Settings } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Logo } from './logo';
 import { useAuth } from '@/context/auth-context';
@@ -21,6 +21,7 @@ const mainNavLinks = [
   { href: '/properties', label: 'Properties', icon: Building2 },
   { href: '/messages', label: 'Messages', icon: MessageSquare },
   { href: '/my-properties', label: 'My Properties', icon: Home },
+  { href: '/settings', label: 'Settings', icon: Settings },
 ];
 
 const moreLinks = [

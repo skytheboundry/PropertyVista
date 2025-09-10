@@ -18,6 +18,7 @@ interface AuthContextType {
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   updateUserBalance: (uid: string, newBalance: number) => Promise<void>;
+  updateUserProfile: (uid: string, data: { displayName: string, phoneNumber: string }) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -64,6 +65,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await update(userRef, { walletBalance: newBalance });
     if (user && user.uid === uid) {
       setUser({ ...user, walletBalance: newBalance });
+    }
+  };
+
+  const updateUserProfile = async (uid: string, data: { displayName: string, phoneNumber: string }) => {
+    const { displayName, phoneNumber } = data;
+    if (!auth.currentUser || auth.currentUser.uid !== uid) {
+        throw new Error("You can only update your own profile.");
+    }
+    
+    // Update Firebase Auth profile
+    await updateProfile(auth.currentUser, { displayName });
+
+    // Update Realtime Database
+    const userRef = ref(db, 'users/' + uid);
+    await update(userRef, { displayName, phoneNumber });
+
+    // Update local state
+    if (user && user.uid === uid) {
+        setUser({ ...user, displayName, phoneNumber });
     }
   };
 
@@ -138,7 +158,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, signUp, signIn, signOut, updateUserBalance }}>
+    <AuthContext.Provider value={{ user, loading, signUp, signIn, signOut, updateUserBalance, updateUserProfile }}>
       {children}
     </AuthContext.Provider>
   );

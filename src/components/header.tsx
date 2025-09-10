@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { Menu, ChevronDown, Wallet, MessageSquare, Home, LayoutDashboard } from 'lucide-react';
+import { Menu, ChevronDown, Wallet, MessageSquare, Home, LayoutDashboard, Settings } from 'lucide-react';
 import { Logo } from './logo';
 import { useAuth } from '@/context/auth-context';
 import {
@@ -35,6 +35,7 @@ const navLinks = [
 
 const userLinks = [
     { href: '/my-properties', label: 'My Properties', icon: Home },
+    { href: '/settings', label: 'Settings', icon: Settings },
     { href: '/recharge', label: 'Recharge Wallet', icon: Wallet },
 ]
 
@@ -122,9 +123,6 @@ export function Header() {
                 </Button>
               </SheetTrigger>
               <SheetContent side="left" className="p-0 dark:bg-slate-900 dark:border-slate-800">
-                <SheetHeader className="p-4">
-                  <SheetTitle className="sr-only">Main Menu</SheetTitle>
-                </SheetHeader>
                 <UserSidebar onLinkClick={closeMobileMenu}/>
               </SheetContent>
             </Sheet>
