@@ -30,7 +30,7 @@ import type { ConversationParticipant } from '@/lib/types';
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
   email: z.string().email({ message: 'Please enter a valid email.' }),
-  phone: z.string().optional(),
+  phone: z.string().min(10, { message: 'A valid phone number is required.' }),
   message: z.string().min(10, { message: 'Message must be at least 10 characters.' }),
 });
 
@@ -156,7 +156,7 @@ export default function ContactForm({ propertyId, agentId, propertyTitle, onInqu
                   name="phone"
                   render={({ field }) => (
                       <FormItem>
-                      <FormLabel>Phone (Optional)</FormLabel>
+                      <FormLabel>Phone</FormLabel>
                       <FormControl>
                           <Input placeholder="(123) 456-7890" {...field} />
                       </FormControl>
