@@ -4,7 +4,7 @@
 
 import Image from 'next/image';
 import { notFound, useParams } from 'next/navigation';
-import { BedDouble, Bath, LandPlot, MapPin, CheckCircle } from 'lucide-react';
+import { BedDouble, Bath, LandPlot, MapPin, CheckCircle, Edit } from 'lucide-react';
 import { getPropertyById, getConversationForProperty, getUserById, getConversationById } from '@/lib/mock-data';
 import {
   Carousel,
@@ -23,6 +23,7 @@ import { useAuth } from '@/context/auth-context';
 import ChatWindow from '@/components/chat-window';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import Link from 'next/link';
 
 const currencySymbols: Record<Currency, string> = {
     USD: '$',
@@ -56,7 +57,7 @@ export default function PropertyDetailPage() {
                 }
                 
                 // Check if a conversation already exists
-                if (user && agentData) {
+                if (user && agentData && user.uid !== agentData.uid) {
                     const existingConvo = await getConversationForProperty(user.uid, agentData.uid, id);
                     if (existingConvo) {
                         setConversation(existingConvo);
@@ -78,6 +79,7 @@ export default function PropertyDetailPage() {
   }
   
   const currencySymbol = currencySymbols[property.currency] || '$';
+  const isOwner = user?.uid === property.userId;
 
   const handleInquirySuccess = async (newConversationId: string) => {
       const newConvo = await getConversationById(newConversationId);
@@ -178,32 +180,49 @@ export default function PropertyDetailPage() {
 
             <div className="lg:col-span-1">
               <div className="sticky top-24">
-                <ContactForm 
-                    propertyId={id} 
-                    agentId={property.userId} 
-                    propertyTitle={property.title}
-                    onInquirySuccess={handleInquirySuccess} 
-                />
-                {conversation && (
-                  <Dialog open={isChatOpen} onOpenChange={setIsChatOpen}>
-                      <DialogTrigger asChild>
-                           <Button className="w-full mt-4">
-                              Open Chat
-                           </Button>
-                      </DialogTrigger>
-                      <DialogContent className="p-0 max-w-lg h-[70vh] flex flex-col">
-                        <DialogHeader className="sr-only">
-                           <DialogTitle>Chat with {agent.displayName}</DialogTitle>
-                        </DialogHeader>
-                        {agent && 
-                          <ChatWindow 
-                              conversation={conversation}
-                              otherParticipant={agent}
-                              onClose={() => setIsChatOpen(false)}
-                          />
-                        }
-                      </DialogContent>
-                  </Dialog>
+                {isOwner ? (
+                    <Card>
+                        <CardContent className="p-6 text-center">
+                            <h3 className="text-lg font-semibold">This is your listing.</h3>
+                            <p className="text-sm text-muted-foreground mt-2">Manage your property details and settings.</p>
+                            <Button asChild className="w-full mt-4">
+                                <Link href={`/my-properties/edit/${id}`}>
+                                    <Edit className="mr-2 h-4 w-4" />
+                                    Manage Your Listing
+                                </Link>
+                            </Button>
+                        </CardContent>
+                    </Card>
+                ) : (
+                    <>
+                        <ContactForm 
+                            propertyId={id} 
+                            agentId={property.userId} 
+                            propertyTitle={property.title}
+                            onInquirySuccess={handleInquirySuccess} 
+                        />
+                        {conversation && (
+                        <Dialog open={isChatOpen} onOpenChange={setIsChatOpen}>
+                            <DialogTrigger asChild>
+                                <Button className="w-full mt-4">
+                                    Open Chat
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent className="p-0 max-w-lg h-[70vh] flex flex-col">
+                                <DialogHeader className="sr-only">
+                                <DialogTitle>Chat with {agent.displayName}</DialogTitle>
+                                </DialogHeader>
+                                {agent && 
+                                <ChatWindow 
+                                    conversation={conversation}
+                                    otherParticipant={agent}
+                                    onClose={() => setIsChatOpen(false)}
+                                />
+                                }
+                            </DialogContent>
+                        </Dialog>
+                        )}
+                    </>
                 )}
               </div>
             </div>
