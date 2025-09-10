@@ -200,13 +200,14 @@ export async function getServiceQueriesCount(): Promise<number> {
 export async function getAdminUser(): Promise<User | null> {
     try {
         const usersRef = ref(db, 'users');
-        const q = query(usersRef, orderByChild('role'), equalTo('admin'));
-        const snapshot = await get(q);
+        const snapshot = await get(usersRef);
         if (snapshot.exists()) {
-            // Assuming there is only one admin for now
-            const adminData = Object.values(snapshot.val())[0] as Omit<User, 'uid'>;
-            const adminId = Object.keys(snapshot.val())[0];
-            return { ...adminData, uid: adminId };
+            const usersData = snapshot.val();
+            for (const uid in usersData) {
+                if (usersData[uid].role === 'admin') {
+                    return { ...usersData[uid], uid };
+                }
+            }
         }
         return null;
     } catch (error) {
