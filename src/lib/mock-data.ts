@@ -274,11 +274,12 @@ export async function getTotalUsersCount(): Promise<number> {
 }
 
 export async function getOpenSupportTicketsCount(): Promise<number> {
-    const conversationsRef = query(ref(db, 'conversations'), orderByChild('type'), equalTo('support'));
+    const conversationsRef = ref(db, 'conversations');
     const snapshot = await get(conversationsRef);
     if (snapshot.exists()) {
-        const supportConvos: Conversation[] = Object.values(snapshot.val());
-        return supportConvos.filter(c => c.lastMessage).length;
+        const allConvos: Conversation[] = Object.values(snapshot.val());
+        const supportConvos = allConvos.filter(c => c.type === 'support' && c.lastMessage);
+        return supportConvos.length;
     }
     return 0;
 }
@@ -549,6 +550,7 @@ export async function getJobOpenings(): Promise<JobOpening[]> {
     
 
     
+
 
 
 
