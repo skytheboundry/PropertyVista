@@ -82,13 +82,13 @@ export default function ContactForm({ propertyId, agentId, onInquirySuccess }: C
         const userParticipant: ConversationParticipant = {
             uid: user.uid,
             displayName: user.displayName,
-            photoURL: user.photoURL,
+            photoURL: user.photoURL || null,
         };
 
         const agentParticipant: ConversationParticipant = {
             uid: agent.uid,
             displayName: agent.displayName,
-            photoURL: agent.photoURL,
+            photoURL: agent.photoURL || null,
         };
 
         const conversationId = await startOrGetConversation(userParticipant, agentParticipant, propertyId);
