@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { Menu, ChevronDown, Wallet, MessageSquare, Home } from 'lucide-react';
+import { Menu, ChevronDown, Wallet, MessageSquare, Home, LayoutDashboard } from 'lucide-react';
 import { Logo } from './logo';
 import { useAuth } from '@/context/auth-context';
 import {
@@ -75,6 +75,27 @@ export function Header() {
     const mainNavLinks = navLinks.filter(l => !l.more && (!l.auth || user));
     const moreNavLinks = navLinks.filter(l => l.more && (!l.auth || user));
 
+    if (user && user.role === 'admin') {
+      return (
+        <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 dark:bg-slate-900/95 dark:border-slate-800">
+          <div className="flex h-14 items-center justify-between px-4 sm:px-6 lg:px-8">
+            <Logo />
+            <div className="flex items-center gap-4">
+              <Button asChild>
+                <Link href="/admin">
+                  <LayoutDashboard className="mr-2" />
+                  Admin Dashboard
+                </Link>
+              </Button>
+              <Button variant="outline" onClick={handleSignOut}>
+                Sign Out
+              </Button>
+            </div>
+          </div>
+        </header>
+      );
+    }
+
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 dark:bg-slate-900/95 dark:border-slate-800">
       <div className="flex h-14 items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -118,8 +139,8 @@ export function Header() {
                 </Button>
               </SheetTrigger>
               <SheetContent side="left" className="dark:bg-slate-900 dark:border-slate-800">
-                <SheetHeader className="text-left">
-                  <SheetTitle className="sr-only">Navigation</SheetTitle>
+                <SheetHeader>
+                   <SheetTitle className="sr-only">Navigation</SheetTitle>
                 </SheetHeader>
                   <div className="py-4">
                       <Logo />
