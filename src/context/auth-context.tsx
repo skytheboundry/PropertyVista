@@ -39,9 +39,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             const customData = snapshot.val();
             setUser({ ...firebaseUser, ...customData });
           } else {
-            // This might happen if the user exists in Auth but not in DB.
-            // We can decide how to handle this, for now, just set basic user.
-            setUser({ ...firebaseUser, walletBalance: 0, phoneNumber: '' });
+            // User exists in Auth, but not in DB. This can happen if they were deleted.
+            // Sign them out to prevent access.
+            await firebaseSignOut(auth);
+            setUser(null);
           }
         } else {
           setUser(null);
@@ -71,11 +72,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         displayName,
         email,
         phoneNumber,
-        walletBalance: 0, // Initialize wallet balance to 0
+        walletBalance: 0, 
         };
         await set(userRef, userData);
         
-        // Set the user state with the combined data
         setUser({ ...firebaseUser, ...userData });
     } catch (error: any) {
         if (error.code === 'auth/email-already-in-use') {
@@ -86,27 +86,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const signIn = async (email: string, password: string) => {
+  const signIn = async (email: string, password:string) => {
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
     const firebaseUser = userCredential.user;
-    
+
     const snapshot = await get(child(ref(db), `users/${firebaseUser.uid}`));
     if (snapshot.exists()) {
-        const customData = snapshot.val();
-        setUser({ ...firebaseUser, ...customData });
+      const customData = snapshot.val();
+      setUser({ ...firebaseUser, ...customData });
     } else {
-        // Handle case where user exists in Auth but not DB (e.g., old account)
-        const userData = {
-            displayName: firebaseUser.displayName,
-            email: firebaseUser.email,
-            phoneNumber: '',
-            walletBalance: 0, // Default balance
-        };
-        await set(ref(db, 'users/' + firebaseUser.uid), userData);
-        setUser({ ...firebaseUser, ...userData });
+      // If user exists in Auth but not DB, they have been deleted.
+      // Sign them out immediately and throw an error.
+      await firebaseSignOut(auth);
+      throw new Error('This account no longer exists or has been deactivated.');
     }
   };
-
+  
   const signOut = async () => {
     await firebaseSignOut(auth);
     setUser(null);
