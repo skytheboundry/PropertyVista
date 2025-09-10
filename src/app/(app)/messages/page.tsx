@@ -8,8 +8,8 @@ import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { listenToUserConversations, markConversationAsRead } from '@/lib/mock-data';
-import type { Conversation } from '@/lib/types';
+import { listenToUserConversations, markMessagesAsRead } from '@/lib/mock-data';
+import type { Conversation, ChatMessage } from '@/lib/types';
 import { formatDistanceToNow } from 'date-fns';
 import { MessageSquare } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -30,6 +30,11 @@ export default function MessagesPage() {
 
         return () => unsubscribe();
     }, [user]);
+    
+    const getUnreadCount = (convo: Conversation) => {
+        if (!user || !convo.messages) return 0;
+        return Object.values(convo.messages).filter(msg => !msg.read && msg.senderId !== user.uid).length;
+    };
 
     const getOtherParticipant = (convo: Conversation) => {
         return convo.participants.find(p => p.uid !== user?.uid);
@@ -42,7 +47,7 @@ export default function MessagesPage() {
 
     const handleConversationClick = (conversationId: string) => {
         if(user) {
-            markConversationAsRead(conversationId, user.uid);
+            markMessagesAsRead(conversationId, user.uid);
         }
     }
 
@@ -76,7 +81,9 @@ export default function MessagesPage() {
                                 <ul className="divide-y dark:divide-slate-700">
                                     {conversations.map(convo => {
                                         const otherParticipant = getOtherParticipant(convo);
-                                        const hasUnread = user && convo.unreadCounts ? (convo.unreadCounts[user.uid] || 0) > 0 : false;
+                                        const unreadCount = getUnreadCount(convo);
+                                        const hasUnread = unreadCount > 0;
+
                                         return (
                                             <li key={convo.id}>
                                                 <Link href={`/messages/${convo.id}`} 

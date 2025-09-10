@@ -6,6 +6,7 @@
 
 
 
+
 import { ref, set, get, child, push, update, remove, query, orderByChild, equalTo, startAt, endAt, onValue } from 'firebase/database';
 import { db } from './firebase';
 import type { Property, Service, Partner, JobOpening, NewProperty, PropertyType, ServiceQuery, Inquiry, ChatMessage, Conversation, ConversationParticipant } from './types';
@@ -219,10 +220,6 @@ export async function startOrGetConversation(user1: ConversationParticipant, use
             lastMessage: null,
             propertyId: propertyId || null,
             propertyTitle: property?.title || null,
-            unreadCounts: {
-                [user1.uid]: 0,
-                [user2.uid]: 0,
-            }
         };
         await set(conversationRef, newConversation);
     }
@@ -246,24 +243,10 @@ export async function sendChatMessage(conversationId: string, senderId: string, 
         read: false,
     };
 
-    // Get current conversation to find the other user and their unread count
-    const convoSnapshot = await get(conversationRef);
-    if (!convoSnapshot.exists()) {
-        throw new Error("Conversation does not exist.");
-    }
-    const conversation = convoSnapshot.val() as Conversation;
-    const otherUserId = conversation.participantIds.find(id => id !== senderId);
-
-    // Atomically update multiple locations
     const updates: { [key: string]: any } = {};
     updates[`conversations/${conversationId}/messages/${messageId}`] = newMessage;
     updates[`conversations/${conversationId}/lastMessage`] = newMessage;
     updates[`conversations/${conversationId}/updatedAt`] = Date.now();
-
-    if (otherUserId) {
-        const currentUnreadCount = conversation.unreadCounts?.[otherUserId] || 0;
-        updates[`conversations/${conversationId}/unreadCounts/${otherUserId}`] = currentUnreadCount + 1;
-    }
     
     await update(ref(db), updates);
 
@@ -287,11 +270,23 @@ export function listenToChatMessages(conversationId: string, callback: (messages
     return unsubscribe;
 }
 
-export async function markConversationAsRead(conversationId: string, userId: string) {
-    const conversationRef = ref(db, `conversations/${conversationId}`);
-    const updates: { [key: string]: any } = {};
-    updates[`unreadCounts/${userId}`] = 0;
-    await update(conversationRef, updates);
+export async function markMessagesAsRead(conversationId: string, userId: string) {
+    const messagesRef = ref(db, `conversations/${conversationId}/messages`);
+    const snapshot = await get(messagesRef);
+
+    if (snapshot.exists()) {
+        const updates: { [key: string]: any } = {};
+        const messages = snapshot.val();
+        for (const messageId in messages) {
+            const message = messages[messageId];
+            if (message.senderId !== userId && !message.read) {
+                updates[`${messageId}/read`] = true;
+            }
+        }
+        if (Object.keys(updates).length > 0) {
+            await update(messagesRef, updates);
+        }
+    }
 }
 
 
@@ -404,3 +399,4 @@ export async function getJobOpenings(): Promise<JobOpening[]> {
     const snapshot = await get(child(dbRef, 'jobOpenings'));
     return snapshot.exists() ? snapshot.val() : [];
 }
+

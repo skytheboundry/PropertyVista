@@ -40,20 +40,23 @@ const allNavLinks = [...mainNavLinks, ...moreNavLinks];
 export function Header() {
     const { user, signOut } = useAuth();
     const router = useRouter();
-    const [unreadConversations, setUnreadConversations] = useState(0);
+    const [unreadCount, setUnreadCount] = useState(0);
 
     useEffect(() => {
         if (!user) {
-            setUnreadConversations(0);
+            setUnreadCount(0);
             return;
         }
 
         const unsubscribe = listenToUserConversations(user.uid, (convos: Conversation[]) => {
-            const unreadCount = convos.reduce((acc, convo) => {
-                const count = convo.unreadCounts?.[user.uid] || 0;
-                return count > 0 ? acc + 1 : acc;
+            const totalUnread = convos.reduce((acc, convo) => {
+                if (!convo.messages) return acc;
+                const convoUnreadCount = Object.values(convo.messages).filter(
+                    (msg) => !msg.read && msg.senderId !== user.uid
+                ).length;
+                return acc + (convoUnreadCount > 0 ? 1 : 0);
             }, 0);
-            setUnreadConversations(unreadCount);
+            setUnreadCount(totalUnread);
         });
 
         return () => unsubscribe();
@@ -133,8 +136,8 @@ export function Header() {
                 <Button variant="ghost" size="icon" asChild className="relative dark:text-white">
                     <Link href="/messages">
                         <MessageSquare />
-                        {unreadConversations > 0 && (
-                            <Badge variant="destructive" className="absolute -top-1 -right-1 h-5 w-5 justify-center p-0">{unreadConversations}</Badge>
+                        {unreadCount > 0 && (
+                            <Badge variant="destructive" className="absolute -top-1 -right-1 h-5 w-5 justify-center p-0">{unreadCount}</Badge>
                         )}
                     </Link>
                 </Button>

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useAuth } from '@/context/auth-context';
-import { listenToChatMessages, sendChatMessage, markConversationAsRead } from '@/lib/mock-data';
+import { listenToChatMessages, sendChatMessage, markMessagesAsRead } from '@/lib/mock-data';
 import type { ChatMessage, ConversationParticipant } from '@/lib/types';
 import { Send, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -29,10 +29,12 @@ export default function ChatWindow({ conversationId, otherParticipant, onClose }
     if (!conversationId || !user) return;
     
     // Mark messages as read when the component mounts/conversationId changes
-    markConversationAsRead(conversationId, user.uid);
+    markMessagesAsRead(conversationId, user.uid);
 
     const unsubscribe = listenToChatMessages(conversationId, (updatedMessages) => {
       setMessages(updatedMessages);
+      // Mark as read again in case new messages arrive while window is open
+      markMessagesAsRead(conversationId, user.uid);
     });
 
     return () => unsubscribe();
