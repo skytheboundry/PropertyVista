@@ -126,7 +126,7 @@ export default function RegisterPropertyForm() {
             description: `Your property has been successfully listed with ID: ${result.id}. ₹${LISTING_FEE} has been deducted from your wallet.`,
         });
 
-        form.reset();
+        router.push('/my-properties');
 
     } catch (error: any) {
         console.error('Failed to submit property:', error);

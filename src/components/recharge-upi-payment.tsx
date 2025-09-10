@@ -13,9 +13,10 @@ import type { RechargeFormData } from '@/lib/types';
 
 interface RechargeUpiPaymentProps {
     formData: RechargeFormData;
+    onBack: () => void;
 }
 
-export default function RechargeUpiPayment({ formData }: RechargeUpiPaymentProps) {
+export default function RechargeUpiPayment({ formData, onBack }: RechargeUpiPaymentProps) {
   const { user, updateUserBalance } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
@@ -71,7 +72,7 @@ export default function RechargeUpiPayment({ formData }: RechargeUpiPaymentProps
                 <p className="text-muted-foreground">UPI ID: {companyUpiId}</p>
             </div>
         </CardContent>
-        <CardFooter>
+        <CardFooter className="flex-col gap-2">
              <Button onClick={handlePaymentConfirmation} disabled={isLoading} className="w-full">
               {isLoading ? (
                 <>
@@ -81,6 +82,9 @@ export default function RechargeUpiPayment({ formData }: RechargeUpiPaymentProps
               ) : (
                 'I Have Paid'
               )}
+            </Button>
+            <Button variant="link" onClick={onBack} className="w-full">
+                Go Back
             </Button>
         </CardFooter>
     </Card>

@@ -2,7 +2,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useAuth } from '@/context/auth-context';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -14,13 +14,25 @@ import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/logo';
 import UpiPayment from '@/components/upi-payment';
 import type { UserFormData } from '@/lib/types';
+import { useEffect } from 'react';
 
 
 export default function RegisterPage() {
-  const [step, setStep] = useState<'details' | 'payment'>('details');
   const [formData, setFormData] = useState<UserFormData | null>(null);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const step = searchParams.get('step');
 
   const { toast } = useToast();
+
+  useEffect(() => {
+    // If the step is 'payment' but there's no form data, redirect back to details
+    if (step === 'payment' && !formData) {
+        router.replace(pathname);
+    }
+  }, [step, formData, router, pathname]);
 
   const handleDetailsSubmit = (data: UserFormData) => {
     if (data.rechargeAmount < 10) {
@@ -32,9 +44,21 @@ export default function RegisterPage() {
         return;
     }
     setFormData(data);
-    setStep('payment');
+    router.push(`${pathname}?step=payment`);
   };
   
+  if (step === 'payment' && formData) {
+      return (
+        <div className="flex min-h-screen flex-col bg-secondary">
+          <header className="p-4">
+              <Logo />
+          </header>
+          <main className="flex-1 flex items-center justify-center py-12">
+              <UpiPayment formData={formData} />
+          </main>
+        </div>
+      )
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-secondary">
@@ -42,8 +66,7 @@ export default function RegisterPage() {
         <Logo />
       </header>
       <main className="flex-1 flex items-center justify-center py-12">
-        {step === 'details' && <RegisterForm onSubmit={handleDetailsSubmit} />}
-        {step === 'payment' && formData && <UpiPayment formData={formData} />}
+        <RegisterForm onSubmit={handleDetailsSubmit} />
       </main>
     </div>
   );

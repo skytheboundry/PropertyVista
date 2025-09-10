@@ -11,6 +11,7 @@ import { Logo } from '@/components/logo';
 import Image from 'next/image';
 import { Loader2 } from 'lucide-react';
 import type { UserFormData } from '@/lib/types';
+import Link from 'next/link';
 
 interface UpiPaymentProps {
     formData: UserFormData;
@@ -70,7 +71,7 @@ export default function UpiPayment({ formData }: UpiPaymentProps) {
                 <p className="text-muted-foreground">UPI ID: {companyUpiId}</p>
             </div>
         </CardContent>
-        <CardFooter>
+        <CardFooter className="flex flex-col gap-2">
              <Button onClick={handlePaymentConfirmation} disabled={isLoading} className="w-full">
               {isLoading ? (
                 <>
@@ -80,6 +81,9 @@ export default function UpiPayment({ formData }: UpiPaymentProps) {
               ) : (
                 'I Have Paid'
               )}
+            </Button>
+            <Button variant="link" asChild>
+                <Link href="/register">Go Back</Link>
             </Button>
         </CardFooter>
     </Card>

@@ -31,6 +31,11 @@ export default function RechargePage() {
     setStep('payment');
   };
 
+  const handleBack = () => {
+      setStep('details');
+      setFormData(null);
+  }
+
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
@@ -49,7 +54,7 @@ export default function RechargePage() {
                 </p>
             </div>
           {step === 'details' && <RechargeForm onSubmit={handleDetailsSubmit} />}
-          {step === 'payment' && formData && <RechargeUpiPayment formData={formData} />}
+          {step === 'payment' && formData && <RechargeUpiPayment formData={formData} onBack={handleBack} />}
         </div>
       </main>
       <Footer />
