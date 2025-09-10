@@ -90,6 +90,7 @@ export interface ChatMessage {
   senderId: string; 
   text: string;
   timestamp: number;
+  read: boolean;
 }
 
 export interface Inquiry {
@@ -115,4 +116,5 @@ export interface Conversation {
     updatedAt: number;
     propertyId: string | null;
     propertyTitle: string | null;
+    unreadCounts: { [userId: string]: number };
 }

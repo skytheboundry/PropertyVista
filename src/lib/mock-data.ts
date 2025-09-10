@@ -1,5 +1,6 @@
 
 
+
 import { ref, set, get, child, push, update, remove, query, orderByChild, equalTo, startAt, endAt, onValue } from 'firebase/database';
 import { db } from './firebase';
 import type { Property, Service, Partner, JobOpening, NewProperty, PropertyType, ServiceQuery, Inquiry, ChatMessage, Conversation, ConversationParticipant } from './types';
@@ -213,6 +214,10 @@ export async function startOrGetConversation(user1: ConversationParticipant, use
             lastMessage: null,
             propertyId: propertyId || null,
             propertyTitle: property?.title || null,
+            unreadCounts: {
+                [user1.uid]: 0,
+                [user2.uid]: 0,
+            }
         };
         await set(conversationRef, newConversation);
     }
@@ -232,16 +237,31 @@ export async function sendChatMessage(conversationId: string, senderId: string, 
         senderId,
         text,
         timestamp: Date.now(),
+        read: false,
     };
     
     await set(newMessageRef, newMessage);
 
-    // Also update the conversation's last message and timestamp
+    // Also update the conversation's last message and timestamp, and increment unread count for the other user.
     const conversationRef = ref(db, `conversations/${conversationId}`);
-    await update(conversationRef, {
-        lastMessage: newMessage,
-        updatedAt: Date.now(),
-    });
+    const convoSnapshot = await get(conversationRef);
+    if(convoSnapshot.exists()) {
+        const conversation = convoSnapshot.val() as Conversation;
+        const otherUserId = conversation.participantIds.find(id => id !== senderId);
+        
+        const updates: Partial<Conversation> & { [key: string]: any } = {
+            lastMessage: newMessage,
+            updatedAt: Date.now(),
+        };
+
+        if (otherUserId) {
+            const newUnreadCount = (conversation.unreadCounts?.[otherUserId] || 0) + 1;
+            updates[`unreadCounts/${otherUserId}`] = newUnreadCount;
+        }
+
+        await update(conversationRef, updates);
+    }
+
 
     return messageId;
 }
@@ -262,6 +282,14 @@ export function listenToChatMessages(conversationId: string, callback: (messages
 
     return unsubscribe;
 }
+
+export async function markConversationAsRead(conversationId: string, userId: string) {
+    const conversationRef = ref(db, `conversations/${conversationId}`);
+    const updates: { [key: string]: any } = {};
+    updates[`unreadCounts/${userId}`] = 0;
+    await update(conversationRef, updates);
+}
+
 
 export async function getConversationForProperty(userId: string, agentId: string, propertyId: string): Promise<Conversation | null> {
     const participantIds = [userId, agentId].sort();
@@ -294,6 +322,24 @@ export async function getUserConversations(userId: string): Promise<Conversation
     
     // Sort by most recently updated
     return userConversations.sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
+export function listenToUserConversations(userId: string, callback: (conversations: Conversation[]) => void) {
+    const conversationsRef = ref(db, 'conversations');
+    
+    const unsubscribe = onValue(conversationsRef, (snapshot) => {
+        if (snapshot.exists()) {
+            const allConversations: Conversation[] = Object.values(snapshot.val());
+            const userConversations = allConversations
+                .filter(convo => convo.participantIds.includes(userId))
+                .sort((a, b) => b.updatedAt - a.updatedAt);
+            callback(userConversations);
+        } else {
+            callback([]);
+        }
+    });
+
+    return unsubscribe;
 }
 
 export async function getAgentConversations(agentId: string): Promise<Conversation[]> {

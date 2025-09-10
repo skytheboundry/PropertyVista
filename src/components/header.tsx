@@ -17,6 +17,10 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { listenToUserConversations } from '@/lib/mock-data';
+import type { Conversation } from '@/lib/types';
+import { Badge } from './ui/badge';
 
 const mainNavLinks = [
   { href: '/properties', label: 'Properties' },
@@ -36,6 +40,24 @@ const allNavLinks = [...mainNavLinks, ...moreNavLinks];
 export function Header() {
     const { user, signOut } = useAuth();
     const router = useRouter();
+    const [unreadConversations, setUnreadConversations] = useState(0);
+
+    useEffect(() => {
+        if (!user) {
+            setUnreadConversations(0);
+            return;
+        }
+
+        const unsubscribe = listenToUserConversations(user.uid, (convos: Conversation[]) => {
+            const unreadCount = convos.reduce((acc, convo) => {
+                const count = convo.unreadCounts?.[user.uid] || 0;
+                return count > 0 ? acc + 1 : acc;
+            }, 0);
+            setUnreadConversations(unreadCount);
+        });
+
+        return () => unsubscribe();
+    }, [user]);
 
     const handleSignOut = async () => {
         await signOut();
@@ -48,7 +70,7 @@ export function Header() {
     }
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 dark:bg-slate-900/95 dark:border-slate-800">
       <div className="flex h-14 items-center justify-between px-4 sm:px-6 lg:px-8">
         <div className="mr-4 hidden md:flex">
           <Logo />
@@ -58,21 +80,21 @@ export function Header() {
                 <Link
                     key={link.href}
                     href={link.href}
-                    className="font-medium text-muted-foreground transition-colors hover:text-foreground"
+                    className="font-medium text-muted-foreground transition-colors hover:text-foreground dark:text-slate-300 dark:hover:text-white"
                 >
                     {link.label}
                 </Link>
             ))}
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="flex items-center gap-1 font-medium text-muted-foreground transition-colors hover:text-foreground hover:bg-transparent p-0 h-auto">
+                    <Button variant="ghost" className="flex items-center gap-1 font-medium text-muted-foreground transition-colors hover:text-foreground hover:bg-transparent p-0 h-auto dark:text-slate-300 dark:hover:text-white">
                         More
                         <ChevronDown className="h-4 w-4" />
                     </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start">
+                <DropdownMenuContent align="start" className="dark:bg-slate-800 dark:border-slate-700">
                     {moreNavLinks.map(link => (
-                        <DropdownMenuItem key={link.href} asChild>
+                        <DropdownMenuItem key={link.href} asChild className="dark:text-slate-300 dark:focus:bg-slate-700 dark:focus:text-white">
                             <Link href={link.href}>{link.label}</Link>
                         </DropdownMenuItem>
                     ))}
@@ -82,12 +104,12 @@ export function Header() {
         <div className="flex items-center md:hidden">
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon">
+                <Button variant="ghost" size="icon" className="dark:text-white">
                   <Menu className="h-6 w-6" />
                   <span className="sr-only">Toggle Menu</span>
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left">
+              <SheetContent side="left" className="dark:bg-slate-900 dark:border-slate-800">
                   <div className="py-4">
                       <Logo />
                   </div>
@@ -96,7 +118,7 @@ export function Header() {
                     <Link
                       key={link.href}
                       href={link.href}
-                      className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
+                      className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground dark:text-slate-300 dark:hover:text-white"
                     >
                       {link.label}
                     </Link>
@@ -108,8 +130,13 @@ export function Header() {
         <div className="flex items-center gap-2">
             {user ? (
                 <>
-                <Button variant="ghost" size="icon" asChild>
-                    <Link href="/messages"><MessageSquare /></Link>
+                <Button variant="ghost" size="icon" asChild className="relative dark:text-white">
+                    <Link href="/messages">
+                        <MessageSquare />
+                        {unreadConversations > 0 && (
+                            <Badge variant="destructive" className="absolute -top-1 -right-1 h-5 w-5 justify-center p-0">{unreadConversations}</Badge>
+                        )}
+                    </Link>
                 </Button>
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -120,39 +147,39 @@ export function Header() {
                             </Avatar>
                         </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent className="w-56" align="end" forceMount>
-                        <DropdownMenuLabel className="font-normal">
+                    <DropdownMenuContent className="w-56 dark:bg-slate-800 dark:border-slate-700" align="end" forceMount>
+                        <DropdownMenuLabel className="font-normal dark:text-white">
                             <div className="flex flex-col space-y-1">
                                 <p className="text-sm font-medium leading-none">{user.displayName}</p>
-                                <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
+                                <p className="text-xs leading-none text-muted-foreground dark:text-slate-400">{user.email}</p>
                             </div>
                         </DropdownMenuLabel>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem className="cursor-pointer focus:bg-transparent">
+                        <DropdownMenuSeparator className="dark:bg-slate-700"/>
+                        <DropdownMenuItem className="cursor-pointer focus:bg-transparent dark:text-slate-300">
                             <Wallet className="mr-2 h-4 w-4" />
                             <span>Wallet: ₹{user.walletBalance.toFixed(2)}</span>
                         </DropdownMenuItem>
-                         <DropdownMenuItem asChild className="cursor-pointer">
+                         <DropdownMenuItem asChild className="cursor-pointer dark:text-slate-300 dark:focus:bg-slate-700 dark:focus:text-white">
                            <Link href="/recharge">
                                 <Wallet className="mr-2 h-4 w-4" />
                                 <span>Recharge Wallet</span>
                             </Link>
                         </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                         <DropdownMenuItem asChild className="cursor-pointer">
+                        <DropdownMenuSeparator className="dark:bg-slate-700"/>
+                         <DropdownMenuItem asChild className="cursor-pointer dark:text-slate-300 dark:focus:bg-slate-700 dark:focus:text-white">
                            <Link href="/agent/inbox">
                                 <MessageSquare className="mr-2 h-4 w-4" />
                                 <span>Agent Inbox</span>
                             </Link>
                         </DropdownMenuItem>
-                        <DropdownMenuItem asChild className="cursor-pointer">
+                        <DropdownMenuItem asChild className="cursor-pointer dark:text-slate-300 dark:focus:bg-slate-700 dark:focus:text-white">
                            <Link href="/my-properties">
                                 <Home className="mr-2 h-4 w-4" />
                                 <span>My Properties</span>
                             </Link>
                         </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer">
+                        <DropdownMenuSeparator className="dark:bg-slate-700"/>
+                        <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer dark:text-slate-300 dark:focus:bg-slate-700 dark:focus:text-white">
                             Sign out
                         </DropdownMenuItem>
                     </DropdownMenuContent>
@@ -161,7 +188,7 @@ export function Header() {
             ) : (
                 <>
                     <Button variant="ghost" asChild>
-                        <Link href="/login">Sign In</Link>
+                        <Link href="/login" className="dark:text-white">Sign In</Link>
                     </Button>
                     <Button asChild>
                         <Link href="/register">Register</Link>

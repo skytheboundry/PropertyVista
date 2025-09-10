@@ -3,16 +3,16 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useAuth, User } from '@/context/auth-context';
+import { useAuth } from '@/context/auth-context';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { getUserConversations } from '@/lib/mock-data';
+import { listenToUserConversations, markConversationAsRead } from '@/lib/mock-data';
 import type { Conversation } from '@/lib/types';
 import { formatDistanceToNow } from 'date-fns';
-import { MessageSquare, Users } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { MessageSquare } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export default function MessagesPage() {
     const { user } = useAuth();
@@ -22,14 +22,13 @@ export default function MessagesPage() {
     useEffect(() => {
         if (!user) return;
         
-        async function fetchConversations() {
-            setLoading(true);
-            const userConvos = await getUserConversations(user.uid);
+        setLoading(true);
+        const unsubscribe = listenToUserConversations(user.uid, (userConvos) => {
             setConversations(userConvos);
             setLoading(false);
-        }
+        });
 
-        fetchConversations();
+        return () => unsubscribe();
     }, [user]);
 
     const getOtherParticipant = (convo: Conversation) => {
@@ -41,39 +40,49 @@ export default function MessagesPage() {
         return name.split(' ').map(n => n[0]).join('').toUpperCase();
     }
 
+    const handleConversationClick = (conversationId: string) => {
+        if(user) {
+            markConversationAsRead(conversationId, user.uid);
+        }
+    }
+
     return (
-        <div className="flex min-h-screen flex-col bg-secondary">
+        <div className="flex min-h-screen flex-col bg-secondary dark:bg-slate-900">
             <Header />
             <main className="flex-1 py-12">
                 <div className="container mx-auto max-w-4xl">
                     <div className="text-center mb-12">
                         <MessageSquare className="mx-auto h-12 w-12 text-primary" />
-                        <h1 className="mt-4 text-4xl font-extrabold tracking-tight font-headline lg:text-5xl">
+                        <h1 className="mt-4 text-4xl font-extrabold tracking-tight font-headline lg:text-5xl dark:text-white">
                             Your Messages
                         </h1>
-                        <p className="mt-3 text-lg leading-8 text-muted-foreground">
+                        <p className="mt-3 text-lg leading-8 text-muted-foreground dark:text-slate-400">
                             All your conversations in one place.
                         </p>
                     </div>
 
-                    <Card>
+                    <Card className="dark:bg-slate-800 dark:border-slate-700">
                         <CardHeader>
-                            <CardTitle>Conversations</CardTitle>
+                            <CardTitle className="dark:text-white">Conversations</CardTitle>
                         </CardHeader>
                         <CardContent>
                             {loading ? (
-                                <p>Loading conversations...</p>
+                                <p className="dark:text-slate-300">Loading conversations...</p>
                             ) : conversations.length === 0 ? (
                                 <div className="text-center py-10">
-                                    <p className="text-muted-foreground mb-4">You have no messages.</p>
+                                    <p className="text-muted-foreground dark:text-slate-400 mb-4">You have no messages.</p>
                                 </div>
                             ) : (
-                                <ul className="divide-y">
+                                <ul className="divide-y dark:divide-slate-700">
                                     {conversations.map(convo => {
                                         const otherParticipant = getOtherParticipant(convo);
+                                        const hasUnread = user ? (convo.unreadCounts?.[user.uid] || 0) > 0 : false;
                                         return (
                                             <li key={convo.id}>
-                                                <Link href={`/messages/${convo.id}`} className="block p-4 hover:bg-muted">
+                                                <Link href={`/messages/${convo.id}`} 
+                                                    className="block p-4 hover:bg-muted dark:hover:bg-slate-700"
+                                                    onClick={() => handleConversationClick(convo.id)}
+                                                >
                                                     <div className="flex items-center gap-4">
                                                         <Avatar>
                                                             <AvatarImage src={otherParticipant?.photoURL || undefined} />
@@ -81,15 +90,16 @@ export default function MessagesPage() {
                                                         </Avatar>
                                                         <div className="flex-1">
                                                             <div className="flex justify-between">
-                                                                <p className="font-semibold">{otherParticipant?.displayName || 'Unknown User'}</p>
-                                                                <p className="text-sm text-muted-foreground">
+                                                                <p className={cn("font-semibold dark:text-white", hasUnread && "font-bold")}>{otherParticipant?.displayName || 'Unknown User'}</p>
+                                                                <p className="text-sm text-muted-foreground dark:text-slate-400">
                                                                     {convo.updatedAt && formatDistanceToNow(new Date(convo.updatedAt), { addSuffix: true })}
                                                                 </p>
                                                             </div>
-                                                            <p className="text-sm text-muted-foreground truncate">
+                                                            <p className={cn("text-sm text-muted-foreground dark:text-slate-400 truncate", hasUnread && "font-bold text-foreground dark:text-white")}>
                                                                 {convo.lastMessage?.text || 'No messages yet...'}
                                                             </p>
                                                         </div>
+                                                        {hasUnread && <div className="w-2.5 h-2.5 bg-blue-500 rounded-full"></div>}
                                                     </div>
                                                 </Link>
                                             </li>
