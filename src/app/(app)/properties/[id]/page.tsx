@@ -22,6 +22,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '@/context/auth-context';
 import ChatWindow from '@/components/chat-window';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 
 const currencySymbols: Record<Currency, string> = {
     USD: '$',
@@ -183,29 +184,29 @@ export default function PropertyDetailPage() {
                     propertyTitle={property.title}
                     onInquirySuccess={handleInquirySuccess} 
                 />
-                {conversation && !isChatOpen && (
-                    <Button onClick={() => setIsChatOpen(true)} className="w-full mt-4">
-                        Open Chat
-                    </Button>
+                {conversation && (
+                  <Dialog open={isChatOpen} onOpenChange={setIsChatOpen}>
+                      <DialogTrigger asChild>
+                           <Button className="w-full mt-4">
+                              Open Chat
+                           </Button>
+                      </DialogTrigger>
+                      <DialogContent className="p-0 max-w-lg h-[70vh] flex flex-col">
+                        {agent && 
+                          <ChatWindow 
+                              conversation={conversation}
+                              otherParticipant={agent}
+                              onClose={() => setIsChatOpen(false)}
+                          />
+                        }
+                      </DialogContent>
+                  </Dialog>
                 )}
               </div>
             </div>
           </div>
         </div>
-        {isChatOpen && conversation && agent && (
-            <div className="fixed bottom-4 right-4 z-50 w-96 h-[500px]">
-                <Card className="h-full w-full shadow-2xl flex flex-col">
-                    <ChatWindow 
-                        conversation={conversation}
-                        otherParticipant={agent}
-                        onClose={() => setIsChatOpen(false)}
-                    />
-                </Card>
-            </div>
-        )}
       </main>
     </div>
   );
 }
-
-    
