@@ -5,10 +5,9 @@ import { useAuth, AuthProvider } from '@/context/auth-context';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import SupportChatWidget from '@/components/support-chat-widget';
-import { Sidebar, SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
-import UserSidebar from '@/components/user-sidebar';
-import UserHeader from '@/components/user-header';
 import { Loader2 } from 'lucide-react';
+import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
 
 function AppLayoutContent({
   children,
@@ -33,17 +32,13 @@ function AppLayoutContent({
   }
 
   return (
-    <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
-       <div className="hidden border-r bg-muted/40 md:block">
-        <UserSidebar />
-      </div>
-      <div className="flex flex-col">
-        <UserHeader />
-        <main className="flex-1 overflow-auto p-4 sm:p-6">
-          {children}
-          <SupportChatWidget />
-        </main>
-      </div>
+    <div className="flex flex-col min-h-screen">
+      <Header />
+      <main className="flex-1">
+        {children}
+        <SupportChatWidget />
+      </main>
+      <Footer />
     </div>
   );
 }
@@ -55,9 +50,7 @@ export default function AppLayout({
 }) {
   return (
     <AuthProvider>
-       <SidebarProvider>
-          <AppLayoutContent>{children}</AppLayoutContent>
-       </SidebarProvider>
+      <AppLayoutContent>{children}</AppLayoutContent>
     </AuthProvider>
-  )
+  );
 }

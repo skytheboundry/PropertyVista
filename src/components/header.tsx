@@ -21,6 +21,7 @@ import { useEffect, useState } from 'react';
 import { listenToUserConversations, markMessagesAsRead } from '@/lib/mock-data';
 import type { Conversation, ChatMessage } from '@/lib/types';
 import { Badge } from './ui/badge';
+import UserSidebar from './user-sidebar';
 
 const navLinks = [
   { href: '/properties', label: 'Properties' },
@@ -77,7 +78,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 dark:bg-slate-900/95 dark:border-slate-800">
-      <div className="flex h-14 items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="container flex h-14 items-center justify-between">
         <div className="mr-4 hidden md:flex">
           <Logo />
         </div>
@@ -117,26 +118,13 @@ export function Header() {
                   <span className="sr-only">Toggle Menu</span>
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left" className="dark:bg-slate-900 dark:border-slate-800">
-                <SheetHeader>
-                   <SheetTitle className="sr-only">Navigation</SheetTitle>
-                </SheetHeader>
-                  <div className="py-4">
-                      <Logo />
-                  </div>
-                <nav className="grid gap-6 text-lg font-medium">
-                  {navLinks.filter(l => !l.auth || user).map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground dark:text-slate-300 dark:hover:text-white"
-                    >
-                      {link.label}
-                    </Link>
-                  ))}
-                </nav>
+              <SheetContent side="left" className="p-0 dark:bg-slate-900 dark:border-slate-800">
+                <UserSidebar />
               </SheetContent>
             </Sheet>
+        </div>
+         <div className="md:hidden">
+            <Logo />
         </div>
         <div className="flex items-center gap-2">
             {user ? (
