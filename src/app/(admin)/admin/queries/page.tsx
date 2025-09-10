@@ -53,13 +53,13 @@ export default function AdminQueriesPage() {
             const userParticipant: ConversationParticipant = {
                 uid: queryUser.uid,
                 displayName: queryUser.displayName,
-                photoURL: queryUser.photoURL,
+                photoURL: queryUser.photoURL || null,
             };
 
             const adminParticipant: ConversationParticipant = {
                 uid: adminUser.uid,
                 displayName: adminUser.displayName,
-                photoURL: adminUser.photoURL,
+                photoURL: adminUser.photoURL || null,
             };
             
             const conversationId = await startOrGetSupportConversation(userParticipant, adminParticipant, `Query: ${query.serviceTitle}`);

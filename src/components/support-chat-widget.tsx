@@ -32,13 +32,13 @@ export default function SupportChatWidget() {
             const userParticipant: ConversationParticipant = {
                 uid: user.uid,
                 displayName: user.displayName,
-                photoURL: user.photoURL,
+                photoURL: user.photoURL || null,
             };
 
             const adminParticipant: ConversationParticipant = {
                 uid: adminUser.uid,
                 displayName: adminUser.displayName,
-                photoURL: adminUser.photoURL,
+                photoURL: adminUser.photoURL || null,
             };
 
             setAdmin(adminParticipant);
