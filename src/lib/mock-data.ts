@@ -2,6 +2,7 @@
 
 
 
+
 import { ref, set, get, child, push, update, remove, query, orderByChild, equalTo, startAt, endAt, onValue } from 'firebase/database';
 import { db } from './firebase';
 import type { Property, Service, Partner, JobOpening, NewProperty, PropertyType, ServiceQuery, Inquiry, ChatMessage, Conversation, ConversationParticipant } from './types';
@@ -342,44 +343,6 @@ export function listenToUserConversations(userId: string, callback: (conversatio
 
     return unsubscribe;
 }
-
-export async function getAgentConversations(agentId: string): Promise<Conversation[]> {
-    const conversationsRef = ref(db, 'conversations');
-    const snapshot = await get(conversationsRef);
-     if (!snapshot.exists()) {
-        return [];
-    }
-
-    const allConversations: Conversation[] = Object.values(snapshot.val());
-    
-    // Filter conversations where the agent is a participant
-    const agentConversations = allConversations.filter(convo => 
-        convo.participantIds.includes(agentId)
-    );
-    
-    // Enrich with user details
-    const enrichedConversations = await Promise.all(agentConversations.map(async (convo) => {
-        const otherUserId = convo.participantIds.find(id => id !== agentId);
-        if (!otherUserId) return convo; // Should not happen
-
-        const user = await getUserById(otherUserId);
-        const otherParticipant = convo.participants.find(p => p.uid === otherUserId);
-        if (user && otherParticipant) {
-            otherParticipant.displayName = user.displayName;
-            otherParticipant.photoURL = user.photoURL;
-        }
-
-        return {
-            ...convo,
-            participants: [...convo.participants] // new array to trigger re-render
-        };
-    }));
-
-
-    // Sort by most recently updated
-    return enrichedConversations.sort((a, b) => b.updatedAt - a.updatedAt);
-}
-
 
 
 // --- Global Data Fetching ---

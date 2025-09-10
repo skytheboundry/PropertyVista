@@ -166,12 +166,6 @@ export function Header() {
                             </Link>
                         </DropdownMenuItem>
                         <DropdownMenuSeparator className="dark:bg-slate-700"/>
-                         <DropdownMenuItem asChild className="cursor-pointer dark:text-slate-300 dark:focus:bg-slate-700 dark:focus:text-white">
-                           <Link href="/agent/inbox">
-                                <MessageSquare className="mr-2 h-4 w-4" />
-                                <span>Agent Inbox</span>
-                            </Link>
-                        </DropdownMenuItem>
                         <DropdownMenuItem asChild className="cursor-pointer dark:text-slate-300 dark:focus:bg-slate-700 dark:focus:text-white">
                            <Link href="/my-properties">
                                 <Home className="mr-2 h-4 w-4" />
