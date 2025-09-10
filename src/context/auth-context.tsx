@@ -64,15 +64,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signUp = async (email: string, password: string, displayName: string, phoneNumber: string) => {
     try {
-        // First, check if email exists in the Realtime Database
-        const usersRef = ref(db, 'users');
-        const emailQuery = query(usersRef, orderByChild('email'), equalTo(email));
-        const snapshot = await get(emailQuery);
-
-        if (snapshot.exists()) {
-            throw new Error('This email address is already in use by another account.');
-        }
-
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         const firebaseUser = userCredential.user;
         await updateProfile(firebaseUser, { displayName });
