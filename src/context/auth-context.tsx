@@ -94,41 +94,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         });
     } catch (error: any) {
         if (error.code === 'auth/email-already-in-use') {
-            // This email is in Auth but might not be in our DB. Let's try to sign them in
-            // and create the DB entry if it's missing.
-            try {
-                const userCredential = await signInWithEmailAndPassword(auth, email, password);
-                const firebaseUser = userCredential.user;
-                const userRef = child(ref(db), `users/${firebaseUser.uid}`);
-                const snapshot = await get(userRef);
-
-                if (!snapshot.exists()) {
-                    // Auth record exists, but no DB record. Create it now.
-                    await updateProfile(firebaseUser, { displayName });
-                    const role = email === ADMIN_EMAIL ? 'admin' : 'user';
-                    const userData = {
-                        displayName,
-                        email,
-                        phoneNumber,
-                        walletBalance: 0,
-                        role
-                    };
-                    await set(userRef, userData);
-                     setUser({ 
-                        uid: firebaseUser.uid,
-                        email: firebaseUser.email,
-                        displayName: firebaseUser.displayName,
-                        photoURL: firebaseUser.photoURL,
-                        ...userData 
-                    });
-                } else {
-                    // Both Auth and DB records exist. This is a standard "email in use" error.
-                    throw new Error('This email address is already in use by another account.');
-                }
-            } catch (signInError: any) {
-                // If sign-in fails (e.g., wrong password for existing auth user), throw the original error.
-                 throw new Error('This email address is already in use by another account.');
-            }
+             throw new Error('This email address is already in use by another account.');
         } else {
             throw error;
         }

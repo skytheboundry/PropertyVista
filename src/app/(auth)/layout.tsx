@@ -1,33 +1,8 @@
 
 'use client';
 
-import { useAuth, AuthProvider } from '@/context/auth-context';
-import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
-
-function AuthLayoutContent({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const { user, loading } = useAuth();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (!loading && user) {
-      router.push('/');
-    }
-  }, [user, loading, router]);
-
-  if (loading || user) {
-    // You can show a loader here while checking auth status
-    // or if redirecting.
-    return null;
-  }
-
-  return <>{children}</>;
-}
-
+import { AuthProvider } from '@/context/auth-context';
+import AuthLayoutContent from '@/components/auth-layout-content';
 
 export default function AuthLayout({
   children,
