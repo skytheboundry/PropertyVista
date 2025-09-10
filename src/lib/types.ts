@@ -66,6 +66,7 @@ export interface UserFormData {
     email: string;
     password: string;
     phoneNumber: string;
+    rechargeAmount: number;
 }
 
 export interface ServiceQuery {
@@ -117,7 +118,7 @@ export interface Conversation {
     updatedAt: number;
     propertyId: string | null;
     propertyTitle: string | null;
-    messages?: { [id: string]: ChatMessage };
+    messages: { [id: string]: ChatMessage };
     type: ConversationType;
 }
 

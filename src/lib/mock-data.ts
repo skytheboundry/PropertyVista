@@ -9,6 +9,8 @@
 
 
 
+
+
 import { ref, set, get, child, push, update, remove, query, orderByChild, equalTo, startAt, endAt, onValue } from 'firebase/database';
 import { db } from './firebase';
 import type { Property, Service, Partner, JobOpening, NewProperty, PropertyType, ServiceQuery, Inquiry, ChatMessage, Conversation, ConversationParticipant, ConversationType } from './types';
@@ -242,6 +244,7 @@ async function createConversation(conversationId: string, user1: ConversationPar
         propertyId: propertyId || null,
         propertyTitle: property?.title || (type === 'support' ? 'Customer Support' : null),
         type: type,
+        messages: {}
     };
     await set(conversationRef, newConversation);
 }
@@ -394,10 +397,20 @@ export function listenToSupportConversations(callback: (conversations: Conversat
     const supportQuery = query(conversationsRef, orderByChild('type'), equalTo('support'));
 
     const unsubscribe = onValue(supportQuery, (snapshot) => {
-        if (snapshot.exists()) {
-            const supportConvosData = snapshot.val();
+        if (!snapshot.exists()) {
+            callback([]);
+            return;
+        }
+        
+        const supportConvosData = snapshot.val();
+        if (supportConvosData) {
             const convosArray = Object.values(supportConvosData) as Conversation[];
-            callback(convosArray.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)));
+            // Ensure messages is always an object
+            const sanitizedConvos = convosArray.map(convo => ({
+                ...convo,
+                messages: convo.messages || {}
+            }));
+            callback(sanitizedConvos.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)));
         } else {
             callback([]);
         }
@@ -459,6 +472,8 @@ export async function getJobOpenings(): Promise<JobOpening[]> {
     const snapshot = await get(child(dbRef, 'jobOpenings'));
     return snapshot.exists() ? snapshot.val() : [];
 }
+
+
 
 
 

@@ -7,12 +7,17 @@ import { Home, HelpCircle, Users, Settings, LifeBuoy } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Logo } from './logo';
 import { Separator } from './ui/separator';
+import { useEffect, useState } from 'react';
+import { useAuth } from '@/context/auth-context';
+import { listenToSupportConversations } from '@/lib/mock-data';
+import type { Conversation, ChatMessage } from '@/lib/types';
+import { Badge } from './ui/badge';
 
 const navLinks = [
-  { href: '/admin', label: 'Dashboard', icon: Home },
-  { href: '/admin/queries', label: 'Service Queries', icon: HelpCircle },
-  { href: '/admin/users', label: 'Manage Users', icon: Users },
-  { href: '/admin/support', label: 'Support', icon: LifeBuoy },
+  { href: '/admin', label: 'Dashboard', icon: Home, id: 'dashboard' },
+  { href: '/admin/queries', label: 'Service Queries', icon: HelpCircle, id: 'queries' },
+  { href: '/admin/users', label: 'Manage Users', icon: Users, id: 'users' },
+  { href: '/admin/support', label: 'Support', icon: LifeBuoy, id: 'support' },
 ];
 
 const bottomLinks = [
@@ -21,6 +26,23 @@ const bottomLinks = [
 
 export default function AdminSidebar() {
   const pathname = usePathname();
+  const { user } = useAuth();
+  const [unreadSupportCount, setUnreadSupportCount] = useState(0);
+
+  useEffect(() => {
+    if (!user) return;
+
+    const unsubscribe = listenToSupportConversations((convos) => {
+        const totalUnread = convos.reduce((count, convo) => {
+            const hasUnread = Object.values(convo.messages).some(msg => !msg.read && msg.senderId !== user.uid);
+            return count + (hasUnread ? 1 : 0);
+        }, 0);
+        setUnreadSupportCount(totalUnread);
+    });
+
+    return () => unsubscribe();
+  }, [user]);
+
 
   return (
     <div className="hidden md:flex flex-col w-64 bg-background border-r">
@@ -37,12 +59,17 @@ export default function AdminSidebar() {
               key={link.href}
               href={link.href}
               className={cn(
-                'flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary',
+                'flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary',
                 isActive && 'bg-muted text-primary'
               )}
             >
-              <Icon className="h-4 w-4" />
-              {link.label}
+              <div className="flex items-center gap-3">
+                <Icon className="h-4 w-4" />
+                {link.label}
+              </div>
+              {link.id === 'support' && unreadSupportCount > 0 && (
+                <Badge className="h-5">{unreadSupportCount}</Badge>
+              )}
             </Link>
           );
         })}
