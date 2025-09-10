@@ -75,27 +75,6 @@ export function Header() {
     const mainNavLinks = navLinks.filter(l => !l.more && (!l.auth || user));
     const moreNavLinks = navLinks.filter(l => l.more && (!l.auth || user));
 
-    if (user && user.role === 'admin') {
-      return (
-        <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 dark:bg-slate-900/95 dark:border-slate-800">
-          <div className="flex h-14 items-center justify-between px-4 sm:px-6 lg:px-8">
-            <Logo />
-            <div className="flex items-center gap-4">
-              <Button asChild>
-                <Link href="/admin">
-                  <LayoutDashboard className="mr-2" />
-                  Admin Dashboard
-                </Link>
-              </Button>
-              <Button variant="outline" onClick={handleSignOut}>
-                Sign Out
-              </Button>
-            </div>
-          </div>
-        </header>
-      );
-    }
-
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 dark:bg-slate-900/95 dark:border-slate-800">
       <div className="flex h-14 items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -162,14 +141,16 @@ export function Header() {
         <div className="flex items-center gap-2">
             {user ? (
                 <>
-                <Button variant="ghost" size="icon" asChild className="relative dark:text-white">
-                    <Link href="/messages">
-                        <MessageSquare />
-                        {unreadCount > 0 && (
-                            <Badge variant="destructive" className="absolute -top-1 -right-1 h-5 w-5 justify-center p-0">{unreadCount}</Badge>
-                        )}
-                    </Link>
-                </Button>
+                {user.role !== 'admin' && (
+                    <Button variant="ghost" size="icon" asChild className="relative dark:text-white">
+                        <Link href="/messages">
+                            <MessageSquare />
+                            {unreadCount > 0 && (
+                                <Badge variant="destructive" className="absolute -top-1 -right-1 h-5 w-5 justify-center p-0">{unreadCount}</Badge>
+                            )}
+                        </Link>
+                    </Button>
+                )}
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
@@ -187,22 +168,33 @@ export function Header() {
                             </div>
                         </DropdownMenuLabel>
                         <DropdownMenuSeparator className="dark:bg-slate-700"/>
-                        <DropdownMenuItem className="cursor-pointer focus:bg-transparent dark:text-slate-300">
-                            <Wallet className="mr-2 h-4 w-4" />
-                            <span>Wallet: ₹{user.walletBalance.toFixed(2)}</span>
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator className="dark:bg-slate-700"/>
-                        {userLinks.map(link => {
-                           const Icon = link.icon;
-                           return(
-                            <DropdownMenuItem key={link.href} asChild className="cursor-pointer dark:text-slate-300 dark:focus:bg-slate-700 dark:focus:text-white">
-                               <Link href={link.href}>
-                                    <Icon className="mr-2 h-4 w-4" />
-                                    <span>{link.label}</span>
+                        {user.role === 'admin' ? (
+                            <DropdownMenuItem asChild className="cursor-pointer dark:text-slate-300 dark:focus:bg-slate-700 dark:focus:text-white">
+                               <Link href="/admin">
+                                    <LayoutDashboard className="mr-2 h-4 w-4" />
+                                    <span>Admin Panel</span>
                                 </Link>
                             </DropdownMenuItem>
-                           )
-                        })}
+                        ) : (
+                            <>
+                                <DropdownMenuItem className="cursor-pointer focus:bg-transparent dark:text-slate-300">
+                                    <Wallet className="mr-2 h-4 w-4" />
+                                    <span>Wallet: ₹{user.walletBalance.toFixed(2)}</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator className="dark:bg-slate-700"/>
+                                {userLinks.map(link => {
+                                const Icon = link.icon;
+                                return(
+                                    <DropdownMenuItem key={link.href} asChild className="cursor-pointer dark:text-slate-300 dark:focus:bg-slate-700 dark:focus:text-white">
+                                    <Link href={link.href}>
+                                            <Icon className="mr-2 h-4 w-4" />
+                                            <span>{link.label}</span>
+                                        </Link>
+                                    </DropdownMenuItem>
+                                )
+                                })}
+                            </>
+                        )}
                         <DropdownMenuSeparator className="dark:bg-slate-700"/>
                         <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer dark:text-slate-300 dark:focus:bg-slate-700 dark:focus:text-white">
                             Sign out
