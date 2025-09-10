@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { Menu, ChevronDown, Wallet, MessageSquare } from 'lucide-react';
+import { Menu, ChevronDown, Wallet, MessageSquare, Home } from 'lucide-react';
 import { Logo } from './logo';
 import { useAuth } from '@/context/auth-context';
 import {
@@ -143,6 +143,12 @@ export function Header() {
                            <Link href="/agent/inbox">
                                 <MessageSquare className="mr-2 h-4 w-4" />
                                 <span>Agent Inbox</span>
+                            </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem asChild className="cursor-pointer">
+                           <Link href="/my-properties">
+                                <Home className="mr-2 h-4 w-4" />
+                                <span>My Properties</span>
                             </Link>
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />

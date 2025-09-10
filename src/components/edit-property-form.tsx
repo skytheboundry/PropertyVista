@@ -1,0 +1,349 @@
+
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { Loader2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { RadioGroup, RadioGroupItem } from './ui/radio-group';
+import type { Property } from '@/lib/types';
+import { useAuth } from '@/context/auth-context';
+
+const formSchema = z.object({
+  title: z.string().min(1, 'Title is required'),
+  description: z.string().min(10, 'Description must be at least 10 characters'),
+  price: z.coerce.number().min(1, 'Price is required'),
+  currency: z.enum(['USD', 'INR']),
+  address: z.string().min(1, 'Address is required'),
+  city: z.string().min(1, 'City is required'),
+  bedrooms: z.coerce.number().min(0, 'Bedrooms are required'),
+  bathrooms: z.coerce.number().min(0, 'Bathrooms are required'),
+  area: z.coerce.number().min(1, 'Area is required'),
+  propertyType: z.enum(['House', 'Apartment', 'Condo', 'Land']),
+  listingType: z.enum(['Sale', 'Rent']),
+  keyFeatures: z.string().min(1, 'At least one key feature is required'),
+});
+
+type FormValues = z.infer<typeof formSchema>;
+
+interface EditPropertyFormProps {
+    property: Property;
+}
+
+export default function EditPropertyForm({ property }: EditPropertyFormProps) {
+  const [isLoading, setIsLoading] = useState(false);
+  const { toast } = useToast();
+  const { user } = useAuth();
+  const router = useRouter();
+
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      title: property.title,
+      description: property.description,
+      price: property.price,
+      currency: property.currency,
+      address: property.address,
+      city: property.city,
+      bedrooms: property.bedrooms,
+      bathrooms: property.bathrooms,
+      area: property.area,
+      propertyType: property.propertyType,
+      listingType: property.listingType || 'Sale',
+      keyFeatures: property.keyFeatures.join(', '),
+    },
+  });
+
+  const onSubmit = async (values: FormValues) => {
+    if (!user || user.uid !== property.userId) {
+        toast({
+            variant: 'destructive',
+            title: 'Authorization Error',
+            description: 'You are not allowed to perform this action.',
+        });
+        return;
+    }
+
+    setIsLoading(true);
+
+    try {
+        const propertyData = {
+          ...values,
+          userId: user.uid, // Add userId for authorization check on the backend
+          keyFeatures: values.keyFeatures.split(',').map(s => s.trim()),
+        };
+
+        const response = await fetch(`/api/properties/${property.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(propertyData),
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || 'Failed to update property');
+        }
+        
+        toast({
+            title: 'Property Updated!',
+            description: 'Your property has been successfully updated.',
+        });
+
+        router.push('/my-properties');
+        router.refresh();
+
+    } catch (error: any) {
+        console.error('Failed to update property:', error);
+        toast({
+            variant: 'destructive',
+            title: 'Update Failed',
+            description: error.message || 'An unexpected error occurred.',
+        });
+    } finally {
+        setIsLoading(false);
+    }
+  };
+  
+  const propertyType = form.watch('propertyType');
+
+  return (
+    <Card>
+      <CardContent className="p-6">
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <FormField
+              control={form.control}
+              name="title"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Property Title</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., Sunny 3-Bedroom Family Home" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Description</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="Describe your property..." {...field} className="min-h-[120px]" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <FormField
+                    control={form.control}
+                    name="address"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Address</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g., 123 Maple Street" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="city"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>City</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g., Springfield" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            </div>
+
+            <FormField
+              control={form.control}
+              name="listingType"
+              render={({ field }) => (
+                <FormItem className="space-y-3">
+                  <FormLabel>Listing Type</FormLabel>
+                  <FormControl>
+                    <RadioGroup
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                      className="flex space-x-4"
+                    >
+                      <FormItem className="flex items-center space-x-2 space-y-0">
+                        <FormControl>
+                          <RadioGroupItem value="Sale" />
+                        </FormControl>
+                        <FormLabel className="font-normal">
+                          For Sale
+                        </FormLabel>
+                      </FormItem>
+                      <FormItem className="flex items-center space-x-2 space-y-0">
+                        <FormControl>
+                          <RadioGroupItem value="Rent" />
+                        </FormControl>
+                        <FormLabel className="font-normal">
+                          For Rent
+                        </FormLabel>
+                      </FormItem>
+                    </RadioGroup>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
+              <FormField
+                control={form.control}
+                name="propertyType"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Type</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select type" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="House">House</SelectItem>
+                        <SelectItem value="Apartment">Apartment</SelectItem>
+                        <SelectItem value="Condo">Condo</SelectItem>
+                        <SelectItem value="Land">Land</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="currency"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Currency</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Select currency" />
+                        </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                        <SelectItem value="USD">USD ($)</SelectItem>
+                        <SelectItem value="INR">INR (₹)</SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="price"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Price</FormLabel>
+                    <FormControl>
+                      <Input type="number" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                  control={form.control}
+                  name="area"
+                  render={({ field }) => (
+                      <FormItem>
+                      <FormLabel>Area (sqft)</FormLabel>
+                      <FormControl>
+                          <Input type="number" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                      </FormItem>
+                  )}
+              />
+              {propertyType !== 'Land' && (
+                <>
+                    <FormField
+                        control={form.control}
+                        name="bedrooms"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Bedrooms</FormLabel>
+                            <FormControl>
+                            <Input type="number" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="bathrooms"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Bathrooms</FormLabel>
+                            <FormControl>
+                            <Input type="number" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                </>
+              )}
+            </div>
+            
+            <FormField
+                control={form.control}
+                name="keyFeatures"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Key Features (comma-separated)</FormLabel>
+                    <FormControl>
+                        <Input
+                        placeholder="e.g., updated kitchen, large backyard"
+                        {...field}
+                        />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+
+            <p className="text-sm text-muted-foreground">Note: Image uploads are not supported in the edit form at this time.</p>
+
+            <Button type="submit" disabled={isLoading || !user} className="w-full">
+              {isLoading ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                'Save Changes'
+              )}
+            </Button>
+          </form>
+        </Form>
+      </CardContent>
+    </Card>
+  );
+}
