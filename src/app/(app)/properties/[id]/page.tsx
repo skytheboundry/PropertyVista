@@ -177,7 +177,12 @@ export default function PropertyDetailPage() {
 
             <div className="lg:col-span-1">
               <div className="sticky top-24">
-                <ContactForm propertyId={id} agentId={property.userId} onInquirySuccess={handleInquirySuccess} />
+                <ContactForm 
+                    propertyId={id} 
+                    agentId={property.userId} 
+                    propertyTitle={property.title}
+                    onInquirySuccess={handleInquirySuccess} 
+                />
                 {conversation && !isChatOpen && (
                     <Button onClick={() => setIsChatOpen(true)} className="w-full mt-4">
                         Open Chat

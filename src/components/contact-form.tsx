@@ -39,10 +39,11 @@ const CONTACT_COST = 1;
 interface ContactFormProps {
     propertyId: string;
     agentId: string;
+    propertyTitle: string;
     onInquirySuccess: (conversationId: string) => void;
 }
 
-export default function ContactForm({ propertyId, agentId, onInquirySuccess }: ContactFormProps) {
+export default function ContactForm({ propertyId, agentId, propertyTitle, onInquirySuccess }: ContactFormProps) {
   const { toast } = useToast();
   const { user, loading, updateUserBalance } = useAuth();
   const [showRechargeDialog, setShowRechargeDialog] = useState(false);
@@ -54,7 +55,7 @@ export default function ContactForm({ propertyId, agentId, onInquirySuccess }: C
       name: user?.displayName || '',
       email: user?.email || '',
       phone: '',
-      message: 'I am interested in this property and would like to request more information.',
+      message: `I am interested in the '${propertyTitle}' and would like to request more information.`,
     },
   });
 
