@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Menu, ChevronDown, Wallet, MessageSquare, Home } from 'lucide-react';
 import { Logo } from './logo';
 import { useAuth } from '@/context/auth-context';
@@ -118,6 +118,9 @@ export function Header() {
                 </Button>
               </SheetTrigger>
               <SheetContent side="left" className="dark:bg-slate-900 dark:border-slate-800">
+                <SheetHeader className="text-left">
+                  <SheetTitle className="sr-only">Navigation</SheetTitle>
+                </SheetHeader>
                   <div className="py-4">
                       <Logo />
                   </div>
