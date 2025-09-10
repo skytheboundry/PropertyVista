@@ -10,7 +10,7 @@ function AuthLayoutContent({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, loading }_ = useAuth();
+  const { user, loading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
