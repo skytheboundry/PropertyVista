@@ -23,14 +23,19 @@ import type { Conversation, ChatMessage } from '@/lib/types';
 import { Badge } from './ui/badge';
 
 const navLinks = [
-  { href: '/properties', label: 'Properties', primary: true },
-  { href: '/messages', label: 'Messages', primary: true },
-  { href: '/register-property', label: 'Register Property', primary: true },
-  { href: '/development', label: 'Development', primary: false },
-  { href: '/partners', label: 'Partners', primary: false },
-  { href: '/careers', label: 'Careers', primary: false },
-  { href: '/generate-description', label: 'AI Tool', primary: false },
+  { href: '/properties', label: 'Properties' },
+  { href: '/messages', label: 'Messages', auth: true },
+  { href: '/register-property', label: 'Register Property', auth: true },
+  { href: '/development', label: 'Development', more: true },
+  { href: '/partners', label: 'Partners', more: true },
+  { href: '/careers', label: 'Careers', more: true },
+  { href: '/generate-description', label: 'AI Tool', more: true },
 ];
+
+const userLinks = [
+    { href: '/my-properties', label: 'My Properties', icon: Home },
+    { href: '/recharge', label: 'Recharge Wallet', icon: Wallet },
+]
 
 export function Header() {
     const { user, signOut } = useAuth();
@@ -45,9 +50,9 @@ export function Header() {
 
         const unsubscribe = listenToUserConversations(user.uid, (convos: Conversation[]) => {
             const totalUnread = convos.reduce((acc, convo) => {
-                if (!convo.messages) return acc;
+                if (!convo || !convo.messages) return acc;
                 const convoUnreadCount = Object.values(convo.messages).filter(
-                    (msg) => !msg.read && msg.senderId !== user.uid
+                    (msg: ChatMessage) => !msg.read && msg.senderId !== user.uid
                 ).length;
                 return acc + convoUnreadCount;
             }, 0);
@@ -67,6 +72,9 @@ export function Header() {
         return name.split(' ').map(n => n[0]).join('');
     }
 
+    const mainNavLinks = navLinks.filter(l => !l.more && (!l.auth || user));
+    const moreNavLinks = navLinks.filter(l => l.more && (!l.auth || user));
+
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 dark:bg-slate-900/95 dark:border-slate-800">
       <div className="flex h-14 items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -74,7 +82,7 @@ export function Header() {
           <Logo />
         </div>
         <nav className="hidden items-center gap-4 text-sm md:flex lg:gap-6">
-            {navLinks.filter(l => l.primary).map((link) => (
+            {mainNavLinks.map((link) => (
                 <Link
                     key={link.href}
                     href={link.href}
@@ -83,21 +91,23 @@ export function Header() {
                     {link.label}
                 </Link>
             ))}
-            <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="flex items-center gap-1 font-medium text-muted-foreground transition-colors hover:text-foreground hover:bg-transparent p-0 h-auto dark:text-slate-300 dark:hover:text-white">
-                        More
-                        <ChevronDown className="h-4 w-4" />
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="dark:bg-slate-800 dark:border-slate-700">
-                    {navLinks.filter(l => !l.primary).map(link => (
-                        <DropdownMenuItem key={link.href} asChild className="dark:text-slate-300 dark:focus:bg-slate-700 dark:focus:text-white">
-                            <Link href={link.href}>{link.label}</Link>
-                        </DropdownMenuItem>
-                    ))}
-                </DropdownMenuContent>
-            </DropdownMenu>
+            {moreNavLinks.length > 0 && (
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="flex items-center gap-1 font-medium text-muted-foreground transition-colors hover:text-foreground hover:bg-transparent p-0 h-auto dark:text-slate-300 dark:hover:text-white">
+                            More
+                            <ChevronDown className="h-4 w-4" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="start" className="dark:bg-slate-800 dark:border-slate-700">
+                        {moreNavLinks.map(link => (
+                            <DropdownMenuItem key={link.href} asChild className="dark:text-slate-300 dark:focus:bg-slate-700 dark:focus:text-white">
+                                <Link href={link.href}>{link.label}</Link>
+                            </DropdownMenuItem>
+                        ))}
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            )}
         </nav>
         <div className="flex items-center md:hidden">
             <Sheet>
@@ -112,7 +122,7 @@ export function Header() {
                       <Logo />
                   </div>
                 <nav className="grid gap-6 text-lg font-medium">
-                  {navLinks.map((link) => (
+                  {navLinks.filter(l => !l.auth || user).map((link) => (
                     <Link
                       key={link.href}
                       href={link.href}
@@ -157,19 +167,18 @@ export function Header() {
                             <Wallet className="mr-2 h-4 w-4" />
                             <span>Wallet: ₹{user.walletBalance.toFixed(2)}</span>
                         </DropdownMenuItem>
-                         <DropdownMenuItem asChild className="cursor-pointer dark:text-slate-300 dark:focus:bg-slate-700 dark:focus:text-white">
-                           <Link href="/recharge">
-                                <Wallet className="mr-2 h-4 w-4" />
-                                <span>Recharge Wallet</span>
-                            </Link>
-                        </DropdownMenuItem>
                         <DropdownMenuSeparator className="dark:bg-slate-700"/>
-                        <DropdownMenuItem asChild className="cursor-pointer dark:text-slate-300 dark:focus:bg-slate-700 dark:focus:text-white">
-                           <Link href="/my-properties">
-                                <Home className="mr-2 h-4 w-4" />
-                                <span>My Properties</span>
-                            </Link>
-                        </DropdownMenuItem>
+                        {userLinks.map(link => {
+                           const Icon = link.icon;
+                           return(
+                            <DropdownMenuItem key={link.href} asChild className="cursor-pointer dark:text-slate-300 dark:focus:bg-slate-700 dark:focus:text-white">
+                               <Link href={link.href}>
+                                    <Icon className="mr-2 h-4 w-4" />
+                                    <span>{link.label}</span>
+                                </Link>
+                            </DropdownMenuItem>
+                           )
+                        })}
                         <DropdownMenuSeparator className="dark:bg-slate-700"/>
                         <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer dark:text-slate-300 dark:focus:bg-slate-700 dark:focus:text-white">
                             Sign out
