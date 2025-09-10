@@ -263,10 +263,12 @@ export async function getUsers(): Promise<User[]> {
 
 
 export async function getTotalUsersCount(): Promise<number> {
-    const usersRef = query(ref(db, 'users'), orderByChild('role'), equalTo('user'));
+    const usersRef = ref(db, 'users');
     const snapshot = await get(usersRef);
     if (snapshot.exists()) {
-        return Object.keys(snapshot.val()).length;
+        const users = snapshot.val();
+        const userCount = Object.values(users).filter((user: any) => user.role === 'user').length;
+        return userCount;
     }
     return 0;
 }
@@ -547,4 +549,5 @@ export async function getJobOpenings(): Promise<JobOpening[]> {
     
 
     
+
 
