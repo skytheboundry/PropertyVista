@@ -1,13 +1,13 @@
 
 'use client';
 
-import { useAuth } from '@/context/auth-context';
+import { useAuth, AuthProvider } from '@/context/auth-context';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { Loader2 } from 'lucide-react';
 import AdminSidebar from '@/components/admin-sidebar';
 
-export default function AdminLayout({
+function AdminLayoutContent({
   children,
 }: {
   children: React.ReactNode;
@@ -42,4 +42,16 @@ export default function AdminLayout({
       </main>
     </div>
   );
+}
+
+export default function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <AuthProvider>
+        <AdminLayoutContent>{children}</AdminLayoutContent>
+    </AuthProvider>
+  )
 }

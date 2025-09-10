@@ -1,12 +1,12 @@
 
 'use client';
 
-import { useAuth } from '@/context/auth-context';
+import { useAuth, AuthProvider } from '@/context/auth-context';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import SupportChatWidget from '@/components/support-chat-widget';
 
-export default function AppLayout({
+function AppLayoutContent({
   children,
 }: {
   children: React.ReactNode;
@@ -31,4 +31,16 @@ export default function AppLayout({
         <SupportChatWidget />
     </>
   );
+}
+
+export default function AppLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <AuthProvider>
+      <AppLayoutContent>{children}</AppLayoutContent>
+    </AuthProvider>
+  )
 }

@@ -12,6 +12,7 @@
 
 
 
+
 import { ref, set, get, child, push, update, remove, query, orderByChild, equalTo, startAt, endAt, onValue } from 'firebase/database';
 import { db } from './firebase';
 import type { Property, Service, Partner, JobOpening, NewProperty, PropertyType, ServiceQuery, Inquiry, ChatMessage, Conversation, ConversationParticipant, ConversationType } from './types';
@@ -253,13 +254,11 @@ export async function getTotalUsersCount(): Promise<number> {
 
 export async function getOpenSupportTicketsCount(): Promise<number> {
     const conversationsRef = ref(db, 'conversations');
-    const q = query(conversationsRef, orderByChild('type'), equalTo('support'));
-    const snapshot = await get(q);
+    const snapshot = await get(conversationsRef);
     if (snapshot.exists()) {
-        const convos = snapshot.val();
-        // A ticket is "open" if it has messages. This is a simple heuristic.
-        // A more robust system might have an explicit "status" field.
-        return Object.values(convos).filter((c: any) => c.lastMessage).length;
+        const allConvos: Conversation[] = Object.values(snapshot.val());
+        const supportConvos = allConvos.filter(c => c.type === 'support' && c.lastMessage);
+        return supportConvos.length;
     }
     return 0;
 }
@@ -427,19 +426,24 @@ export function listenToUserConversations(userId: string, callback: (conversatio
 
 export function listenToSupportConversations(callback: (conversations: Conversation[]) => void) {
     const conversationsRef = ref(db, 'conversations');
-    const supportQuery = query(conversationsRef, orderByChild('type'), equalTo('support'));
-
-    const unsubscribe = onValue(supportQuery, (snapshot) => {
+    
+    const unsubscribe = onValue(conversationsRef, (snapshot) => {
         if (!snapshot.exists()) {
             callback([]);
             return;
         }
         
-        const supportConvosData = snapshot.val();
-        const convosArray = supportConvosData ? Object.values(supportConvosData) as Conversation[] : [];
+        const allConvosData = snapshot.val();
+        if (!allConvosData) {
+            callback([]);
+            return;
+        }
+
+        const convosArray: Conversation[] = Object.values(allConvosData);
         
-        // Sanitize data and sort
-        const sanitizedConvos = convosArray.map(convo => ({
+        const supportConvos = convosArray.filter(c => c && c.type === 'support');
+
+        const sanitizedConvos = supportConvos.map(convo => ({
             ...convo,
             messages: convo.messages || {}
         })).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
@@ -503,6 +507,7 @@ export async function getJobOpenings(): Promise<JobOpening[]> {
     const snapshot = await get(child(dbRef, 'jobOpenings'));
     return snapshot.exists() ? snapshot.val() : [];
 }
+
 
 
 

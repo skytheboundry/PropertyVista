@@ -2,9 +2,8 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
-import { AuthProvider } from '@/context/auth-context';
 import { seedAllData } from '@/lib/mock-data';
-import { Analytics } from "@vercel/analytics/next"
+
 export const metadata: Metadata = {
   title: 'Vista Property',
   description: 'Find Your Dream Home with Vista Property',
@@ -25,10 +24,8 @@ export default async function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
-        <AuthProvider>
-            {children}
-            <Toaster />
-        </AuthProvider>
+        {children}
+        <Toaster />
       </body>
     </html>
   );

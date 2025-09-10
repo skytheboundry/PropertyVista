@@ -1,16 +1,16 @@
 
 'use client';
 
-import { useAuth } from '@/context/auth-context';
+import { useAuth, AuthProvider } from '@/context/auth-context';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
-export default function AuthLayout({
+function AuthLayoutContent({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { user, loading } = useAuth();
+  const { user, loading }_ = useAuth();
   const router = useRouter();
 
   useEffect(() => {
@@ -26,4 +26,17 @@ export default function AuthLayout({
   }
 
   return <>{children}</>;
+}
+
+
+export default function AuthLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <AuthProvider>
+      <AuthLayoutContent>{children}</AuthLayoutContent>
+    </AuthProvider>
+  );
 }
