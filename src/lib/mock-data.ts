@@ -1,20 +1,4 @@
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 import { ref, set, get, child, push, update, remove, query, orderByChild, equalTo, startAt, endAt, onValue } from 'firebase/database';
 import { db } from './firebase';
 import type { Property, Service, Partner, JobOpening, NewProperty, PropertyType, ServiceQuery, Inquiry, ChatMessage, Conversation, ConversationParticipant, ConversationType } from './types';
@@ -193,13 +177,14 @@ export async function addServiceQuery(queryData: Omit<ServiceQuery, 'createdAt' 
 
 export async function getServiceQueries(): Promise<ServiceQuery[]> {
     const queriesRef = ref(db, 'serviceQueries');
-    const snapshot = await get(query(queriesRef, orderByChild('createdAt')));
+    const snapshot = await get(queriesRef);
     if (!snapshot.exists()) {
         return [];
     }
     const queriesData = snapshot.val();
-    // Firebase returns an object, convert it to an array and reverse to get newest first
-    return Object.values(queriesData).reverse() as ServiceQuery[];
+    // Firebase returns an object, convert it to an array and sort by date
+    const queriesArray = Object.values(queriesData) as ServiceQuery[];
+    return queriesArray.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 }
 
 export async function getServiceQueriesCount(): Promise<number> {
@@ -528,12 +513,3 @@ export async function getJobOpenings(): Promise<JobOpening[]> {
     const snapshot = await get(child(dbRef, 'jobOpenings'));
     return snapshot.exists() ? snapshot.val() : [];
 }
-
-
-
-
-
-
-
-
-
