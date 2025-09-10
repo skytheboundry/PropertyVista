@@ -5,22 +5,11 @@
  * @fileOverview AI agent that generates a friendly support greeting.
  *
  * - generateSupportGreeting - A function that handles the greeting generation.
- * - GenerateSupportGreetingInput - The input type for the function.
- * - GenerateSupportGreetingOutput - The return type for the function.
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import { GenerateSupportGreetingInput, GenerateSupportGreetingInputSchema, GenerateSupportGreetingOutput, GenerateSupportGreetingOutputSchema } from '@/lib/types';
 
-export const GenerateSupportGreetingInputSchema = z.object({
-  userName: z.string().describe('The name of the user seeking support.'),
-});
-export type GenerateSupportGreetingInput = z.infer<typeof GenerateSupportGreetingInputSchema>;
-
-export const GenerateSupportGreetingOutputSchema = z.object({
-  greeting: z.string().describe('A friendly and welcoming greeting message.'),
-});
-export type GenerateSupportGreetingOutput = z.infer<typeof GenerateSupportGreetingOutputSchema>;
 
 export async function generateSupportGreeting(input: GenerateSupportGreetingInput): Promise<GenerateSupportGreetingOutput> {
     return generateSupportGreetingFlow(input);

@@ -2,6 +2,7 @@
 
 import type { LucideIcon } from 'lucide-react';
 import type { User as AuthUser } from '@/context/auth-context';
+import { z } from 'zod';
 
 export type PropertyType = 'House' | 'Apartment' | 'Condo' | 'Land';
 export type ListingType = 'Sale' | 'Rent';
@@ -132,3 +133,13 @@ export interface User {
     phoneNumber: string;
     role: 'admin' | 'user';
 }
+
+export const GenerateSupportGreetingInputSchema = z.object({
+  userName: z.string().describe('The name of the user seeking support.'),
+});
+export type GenerateSupportGreetingInput = z.infer<typeof GenerateSupportGreetingInputSchema>;
+
+export const GenerateSupportGreetingOutputSchema = z.object({
+  greeting: z.string().describe('A friendly and welcoming greeting message.'),
+});
+export type GenerateSupportGreetingOutput = z.infer<typeof GenerateSupportGreetingOutputSchema>;
