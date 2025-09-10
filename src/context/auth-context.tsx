@@ -17,7 +17,7 @@ export interface User extends FirebaseUser {
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  signUp: (email: string, password: string, displayName: string, phoneNumber: string, rechargeAmount: number) => Promise<void>;
+  signUp: (email: string, password: string, displayName: string, phoneNumber: string) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   updateUserBalance: (uid: string, newBalance: number) => Promise<void>;
@@ -60,7 +60,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const signUp = async (email: string, password: string, displayName: string, phoneNumber: string, rechargeAmount: number) => {
+  const signUp = async (email: string, password: string, displayName: string, phoneNumber: string) => {
     try {
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         const firebaseUser = userCredential.user;
@@ -71,7 +71,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         displayName,
         email,
         phoneNumber,
-        walletBalance: rechargeAmount,
+        walletBalance: 0, // Initialize wallet balance to 0
         };
         await set(userRef, userData);
         
