@@ -22,7 +22,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '@/context/auth-context';
 import ChatWindow from '@/components/chat-window';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 const currencySymbols: Record<Currency, string> = {
     USD: '$',
@@ -192,6 +192,9 @@ export default function PropertyDetailPage() {
                            </Button>
                       </DialogTrigger>
                       <DialogContent className="p-0 max-w-lg h-[70vh] flex flex-col">
+                        <DialogHeader className="sr-only">
+                           <DialogTitle>Chat with {agent.displayName}</DialogTitle>
+                        </DialogHeader>
                         {agent && 
                           <ChatWindow 
                               conversation={conversation}
