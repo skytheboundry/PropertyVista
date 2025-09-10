@@ -11,6 +11,7 @@
 
 
 
+
 import { ref, set, get, child, push, update, remove, query, orderByChild, equalTo, startAt, endAt, onValue } from 'firebase/database';
 import { db } from './firebase';
 import type { Property, Service, Partner, JobOpening, NewProperty, PropertyType, ServiceQuery, Inquiry, ChatMessage, Conversation, ConversationParticipant, ConversationType } from './types';
@@ -197,6 +198,14 @@ export async function getServiceQueries(): Promise<ServiceQuery[]> {
     return Object.values(queriesData).reverse() as ServiceQuery[];
 }
 
+export async function getServiceQueriesCount(): Promise<number> {
+    const snapshot = await get(child(dbRef, 'serviceQueries'));
+    if (snapshot.exists()) {
+        return Object.keys(snapshot.val()).length;
+    }
+    return 0;
+}
+
 
 // --- Chat & Conversations ---
 
@@ -229,6 +238,30 @@ export async function getUserById(userId: string): Promise<User | null> {
         console.error("Error fetching user by ID from RTDB: ", error);
         return null;
     }
+}
+
+export async function getTotalUsersCount(): Promise<number> {
+    const snapshot = await get(child(dbRef, 'users'));
+    if (snapshot.exists()) {
+        // We subtract 1 to not count the admin user
+        const allUsers = snapshot.val();
+        const userCount = Object.values(allUsers).filter((u: any) => u.role === 'user').length;
+        return userCount;
+    }
+    return 0;
+}
+
+export async function getOpenSupportTicketsCount(): Promise<number> {
+    const conversationsRef = ref(db, 'conversations');
+    const q = query(conversationsRef, orderByChild('type'), equalTo('support'));
+    const snapshot = await get(q);
+    if (snapshot.exists()) {
+        const convos = snapshot.val();
+        // A ticket is "open" if it has messages. This is a simple heuristic.
+        // A more robust system might have an explicit "status" field.
+        return Object.values(convos).filter((c: any) => c.lastMessage).length;
+    }
+    return 0;
 }
 
 async function createConversation(conversationId: string, user1: ConversationParticipant, user2: ConversationParticipant, type: ConversationType, propertyId?: string) {
@@ -403,17 +436,15 @@ export function listenToSupportConversations(callback: (conversations: Conversat
         }
         
         const supportConvosData = snapshot.val();
-        if (supportConvosData) {
-            const convosArray = Object.values(supportConvosData) as Conversation[];
-            // Ensure messages is always an object
-            const sanitizedConvos = convosArray.map(convo => ({
-                ...convo,
-                messages: convo.messages || {}
-            }));
-            callback(sanitizedConvos.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)));
-        } else {
-            callback([]);
-        }
+        const convosArray = supportConvosData ? Object.values(supportConvosData) as Conversation[] : [];
+        
+        // Sanitize data and sort
+        const sanitizedConvos = convosArray.map(convo => ({
+            ...convo,
+            messages: convo.messages || {}
+        })).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+        callback(sanitizedConvos);
     });
 
     return unsubscribe;
@@ -472,6 +503,7 @@ export async function getJobOpenings(): Promise<JobOpening[]> {
     const snapshot = await get(child(dbRef, 'jobOpenings'));
     return snapshot.exists() ? snapshot.val() : [];
 }
+
 
 
 

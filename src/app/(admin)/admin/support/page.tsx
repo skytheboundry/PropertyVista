@@ -22,7 +22,11 @@ export default function AdminSupportPage() {
         
         setLoading(true);
         const unsubscribe = listenToSupportConversations((supportConvos) => {
-            setConversations(supportConvos);
+            const sanitizedConvos = supportConvos.map(convo => ({
+                ...convo,
+                messages: convo.messages || {}
+            }));
+            setConversations(sanitizedConvos);
             setLoading(false);
         });
 

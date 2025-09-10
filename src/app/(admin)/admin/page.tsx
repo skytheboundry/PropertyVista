@@ -1,8 +1,30 @@
 
+'use client';
+
+import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { DollarSign, HelpCircle, Users } from "lucide-react";
+import { DollarSign, HelpCircle, Users, LifeBuoy } from "lucide-react";
+import { getTotalUsersCount, getServiceQueriesCount, getOpenSupportTicketsCount } from '@/lib/mock-data';
 
 export default function AdminDashboardPage() {
+  const [stats, setStats] = useState({
+    totalUsers: 0,
+    serviceQueries: 0,
+    openSupportTickets: 0,
+  });
+
+  useEffect(() => {
+    async function fetchStats() {
+      const [totalUsers, serviceQueries, openSupportTickets] = await Promise.all([
+        getTotalUsersCount(),
+        getServiceQueriesCount(),
+        getOpenSupportTicketsCount(),
+      ]);
+      setStats({ totalUsers, serviceQueries, openSupportTickets });
+    }
+    fetchStats();
+  }, []);
+
   return (
     <div className="p-8">
       <h1 className="text-3xl font-bold mb-8">Admin Dashboard</h1>
@@ -15,9 +37,9 @@ export default function AdminDashboardPage() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">1,234</div>
+            <div className="text-2xl font-bold">{stats.totalUsers.toLocaleString()}</div>
             <p className="text-xs text-muted-foreground">
-              +20.1% from last month
+              Total registered users
             </p>
           </CardContent>
         </Card>
@@ -29,21 +51,21 @@ export default function AdminDashboardPage() {
             <HelpCircle className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+573</div>
-            <p className="text-xs text-muted-foreground">
-              +201 since last hour
+            <div className="text-2xl font-bold">{stats.serviceQueries.toLocaleString()}</div>
+             <p className="text-xs text-muted-foreground">
+              Total service queries submitted
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">Open Support Tickets</CardTitle>
+            <LifeBuoy className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₹45,231.89</div>
+            <div className="text-2xl font-bold">{stats.openSupportTickets.toLocaleString()}</div>
             <p className="text-xs text-muted-foreground">
-              +180.1% from last month
+              Active support conversations
             </p>
           </CardContent>
         </Card>
