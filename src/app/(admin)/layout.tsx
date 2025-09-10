@@ -7,10 +7,6 @@ import { useEffect } from 'react';
 import { Loader2 } from 'lucide-react';
 import AdminSidebar from '@/components/admin-sidebar';
 
-// Hardcoded admin user ID for now.
-// In a real application, this should be managed via roles in your database.
-const ADMIN_USER_ID = 'put_admin_user_id_here'; // You can get your UID from Firebase Auth console
-
 export default function AdminLayout({
   children,
 }: {
@@ -23,14 +19,14 @@ export default function AdminLayout({
     if (!loading) {
       if (!user) {
         router.push('/login');
-      } else if (user.uid !== ADMIN_USER_ID) {
+      } else if (user.role !== 'admin') {
         // You can create a dedicated 'unauthorized' page as well
         router.push('/'); 
       }
     }
   }, [user, loading, router]);
 
-  if (loading || !user || user.uid !== ADMIN_USER_ID) {
+  if (loading || !user || user.role !== 'admin') {
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-16 w-16 animate-spin" />

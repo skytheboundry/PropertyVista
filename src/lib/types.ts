@@ -66,7 +66,6 @@ export interface UserFormData {
     email: string;
     password: string;
     phoneNumber: string;
-    rechargeAmount: number;
 }
 
 export interface ServiceQuery {
@@ -119,3 +118,12 @@ export interface Conversation {
     messages?: { [id: string]: ChatMessage };
 }
 
+export interface User {
+    uid: string;
+    email: string | null;
+    displayName: string | null;
+    photoURL: string | null;
+    walletBalance: number;
+    phoneNumber: string;
+    role: 'admin' | 'user';
+}
