@@ -7,13 +7,13 @@ import { MessageSquare, X, Loader2 } from 'lucide-react';
 import { Card } from './ui/card';
 import ChatWindow from './chat-window';
 import { useAuth } from '@/context/auth-context';
-import { getAdminUser, startSupportConversation } from '@/lib/mock-data';
-import type { ConversationParticipant } from '@/lib/types';
+import { getAdminUser, startSupportConversation, getConversationById } from '@/lib/mock-data';
+import type { ConversationParticipant, Conversation } from '@/lib/types';
 
 export default function SupportChatWidget() {
     const [isOpen, setIsOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
-    const [conversationId, setConversationId] = useState<string | null>(null);
+    const [conversation, setConversation] = useState<Conversation | null>(null);
     const [admin, setAdmin] = useState<ConversationParticipant | null>(null);
     const { user } = useAuth();
 
@@ -44,7 +44,8 @@ export default function SupportChatWidget() {
             setAdmin(adminParticipant);
 
             const convoId = await startSupportConversation(userParticipant, adminParticipant);
-            setConversationId(convoId);
+            const fullConvo = await getConversationById(convoId);
+            setConversation(fullConvo);
             setIsLoading(false);
         }
 
@@ -64,13 +65,13 @@ export default function SupportChatWidget() {
         <div className="fixed bottom-4 right-4 z-50">
             {isOpen ? (
                 <Card className="w-80 h-96 shadow-lg flex flex-col">
-                    {isLoading || !conversationId || !admin ? (
+                    {isLoading || !conversation || !admin ? (
                          <div className="flex justify-center items-center h-full">
                             <Loader2 className="h-8 w-8 animate-spin text-primary" />
                         </div>
                     ) : (
                         <ChatWindow 
-                            conversationId={conversationId}
+                            conversation={conversation}
                             otherParticipant={admin}
                             onClose={() => setIsOpen(false)}
                         />

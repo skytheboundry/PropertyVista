@@ -77,7 +77,7 @@ export default function AdminQueriesPage() {
     }
 
     return (
-        <div className="p-8">
+        <div>
             <h1 className="text-3xl font-bold mb-8">Service Queries</h1>
             <Card>
                 <CardHeader>
@@ -143,3 +143,5 @@ export default function AdminQueriesPage() {
         </div>
     );
 }
+
+    

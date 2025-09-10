@@ -16,7 +16,6 @@ export default function ConversationPage() {
     const conversationId = params.id as string;
     
     const [conversation, setConversation] = useState<Conversation | null>(null);
-    const [otherParticipant, setOtherParticipant] = useState<ConversationParticipant | null>(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -32,10 +31,7 @@ export default function ConversationPage() {
                 return;
             }
 
-            const otherP = convo.participants.find(p => p.uid !== user.uid);
-
             setConversation(convo);
-            setOtherParticipant(otherP || null);
             setLoading(false);
         }
 
@@ -51,16 +47,21 @@ export default function ConversationPage() {
         )
     }
     
-    if (!conversation || !otherParticipant) {
+    if (!conversation) {
         // This case should be handled by the redirect, but as a fallback:
         return <p>Conversation not found.</p>
+    }
+    
+    const otherParticipant = conversation.participants.find(p => p.uid !== user?.uid);
+    if (!otherParticipant) {
+        return <p>Could not load conversation participant.</p>
     }
 
     return (
         <div className="flex flex-col h-screen">
             <main className="flex-1 overflow-hidden">
                 <ChatWindow
-                    conversationId={conversation.id}
+                    conversation={conversation}
                     otherParticipant={otherParticipant}
                 />
             </main>

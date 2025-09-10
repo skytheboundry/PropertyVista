@@ -2,43 +2,44 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useAuth } from '@/context/auth-context';
 import { listenToChatMessages, sendChatMessage, markMessagesAsRead } from '@/lib/mock-data';
-import type { ChatMessage, ConversationParticipant } from '@/lib/types';
-import { Send, X } from 'lucide-react';
+import type { ChatMessage, ConversationParticipant, Conversation } from '@/lib/types';
+import { Send, X, ExternalLink } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import Link from 'next/link';
 
 interface ChatWindowProps {
-  conversationId: string;
+  conversation: Conversation;
   otherParticipant: ConversationParticipant;
   onClose?: () => void;
 }
 
-export default function ChatWindow({ conversationId, otherParticipant, onClose }: ChatWindowProps) {
+export default function ChatWindow({ conversation, otherParticipant, onClose }: ChatWindowProps) {
   const { user } = useAuth();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [newMessage, setNewMessage] = useState('');
   const viewportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!conversationId || !user) return;
+    if (!conversation.id || !user) return;
     
     // Mark messages as read when the component mounts/conversationId changes
-    markMessagesAsRead(conversationId, user.uid);
+    markMessagesAsRead(conversation.id, user.uid);
 
-    const unsubscribe = listenToChatMessages(conversationId, (updatedMessages) => {
+    const unsubscribe = listenToChatMessages(conversation.id, (updatedMessages) => {
       setMessages(updatedMessages);
       // Mark as read again in case new messages arrive while window is open
-      markMessagesAsRead(conversationId, user.uid);
+      markMessagesAsRead(conversation.id, user.uid);
     });
 
     return () => unsubscribe();
-  }, [conversationId, user]);
+  }, [conversation.id, user]);
 
   useEffect(() => {
     if (viewportRef.current) {
@@ -50,7 +51,7 @@ export default function ChatWindow({ conversationId, otherParticipant, onClose }
     e.preventDefault();
     if (newMessage.trim() === '' || !user) return;
 
-    await sendChatMessage(conversationId, user.uid, newMessage.trim());
+    await sendChatMessage(conversation.id, user.uid, newMessage.trim());
     setNewMessage('');
   };
   
@@ -68,6 +69,17 @@ export default function ChatWindow({ conversationId, otherParticipant, onClose }
             </Avatar>
             <div className="flex-1">
                 <CardTitle className="text-lg">{otherParticipant.displayName}</CardTitle>
+                {conversation.propertyTitle && (
+                    <CardDescription className="flex items-center gap-1 text-xs">
+                        {conversation.type === 'inquiry' ? (
+                            <Link href={`/properties/${conversation.propertyId}`} className="hover:underline flex items-center gap-1" target="_blank" rel="noopener noreferrer">
+                                {conversation.propertyTitle} <ExternalLink className="h-3 w-3"/>
+                            </Link>
+                        ) : (
+                           <span>{conversation.propertyTitle}</span>
+                        )}
+                    </CardDescription>
+                )}
             </div>
             {onClose && (
                 <Button variant="ghost" size="icon" onClick={onClose}>

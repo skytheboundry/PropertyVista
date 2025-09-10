@@ -5,7 +5,7 @@
 import Image from 'next/image';
 import { notFound, useParams } from 'next/navigation';
 import { BedDouble, Bath, LandPlot, MapPin, CheckCircle } from 'lucide-react';
-import { getPropertyById, getConversationForProperty, getUserById } from '@/lib/mock-data';
+import { getPropertyById, getConversationForProperty, getUserById, getConversationById } from '@/lib/mock-data';
 import {
   Carousel,
   CarouselContent,
@@ -17,7 +17,7 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import ContactForm from '@/components/contact-form';
 import { Card, CardContent } from '@/components/ui/card';
-import type { Currency, Property, ConversationParticipant } from '@/lib/types';
+import type { Currency, Property, ConversationParticipant, Conversation } from '@/lib/types';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/context/auth-context';
 import ChatWindow from '@/components/chat-window';
@@ -34,7 +34,7 @@ export default function PropertyDetailPage() {
   const [property, setProperty] = useState<Property | null>(null);
   const [loading, setLoading] = useState(true);
   const [isChatOpen, setIsChatOpen] = useState(false);
-  const [conversationId, setConversationId] = useState<string | null>(null);
+  const [conversation, setConversation] = useState<Conversation | null>(null);
   const [agent, setAgent] = useState<ConversationParticipant | null>(null);
   const { user } = useAuth();
   
@@ -58,7 +58,7 @@ export default function PropertyDetailPage() {
                 if (user && agentData) {
                     const existingConvo = await getConversationForProperty(user.uid, agentData.uid, id);
                     if (existingConvo) {
-                        setConversationId(existingConvo.id);
+                        setConversation(existingConvo);
                     }
                 }
             }
@@ -78,8 +78,9 @@ export default function PropertyDetailPage() {
   
   const currencySymbol = currencySymbols[property.currency] || '$';
 
-  const handleInquirySuccess = (newConversationId: string) => {
-      setConversationId(newConversationId);
+  const handleInquirySuccess = async (newConversationId: string) => {
+      const newConvo = await getConversationById(newConversationId);
+      setConversation(newConvo);
       setIsChatOpen(true);
   };
   
@@ -177,7 +178,7 @@ export default function PropertyDetailPage() {
             <div className="lg:col-span-1">
               <div className="sticky top-24">
                 <ContactForm propertyId={id} agentId={property.userId} onInquirySuccess={handleInquirySuccess} />
-                {conversationId && !isChatOpen && (
+                {conversation && !isChatOpen && (
                     <Button onClick={() => setIsChatOpen(true)} className="w-full mt-4">
                         Open Chat
                     </Button>
@@ -186,9 +187,9 @@ export default function PropertyDetailPage() {
             </div>
           </div>
         </div>
-        {isChatOpen && conversationId && agent && (
+        {isChatOpen && conversation && agent && (
             <ChatWindow 
-                conversationId={conversationId} 
+                conversation={conversation}
                 otherParticipant={agent}
                 onClose={() => setIsChatOpen(false)}
             />

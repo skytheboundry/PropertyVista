@@ -19,7 +19,6 @@ export default function AdminConversationPage() {
     const conversationId = params.conversationId as string;
     
     const [conversation, setConversation] = useState<Conversation | null>(null);
-    const [otherParticipant, setOtherParticipant] = useState<ConversationParticipant | null>(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -34,10 +33,7 @@ export default function AdminConversationPage() {
                 return;
             }
 
-            const otherP = convo.participants.find(p => p.uid !== user.uid);
-
             setConversation(convo);
-            setOtherParticipant(otherP || null);
             setLoading(false);
         }
 
@@ -53,7 +49,7 @@ export default function AdminConversationPage() {
         )
     }
     
-    if (!conversation || !otherParticipant) {
+    if (!conversation) {
         return (
             <div className="p-8">
                 <p>Conversation not found.</p>
@@ -64,6 +60,17 @@ export default function AdminConversationPage() {
         )
     }
 
+    const otherParticipant = conversation.participants.find(p => p.uid !== user?.uid);
+
+    if (!otherParticipant) {
+         return (
+            <div className="p-8">
+                <p>Could not identify conversation participant.</p>
+            </div>
+        )
+    }
+
+
     return (
         <div className="flex flex-col h-full">
              <div className="p-4 border-b">
@@ -73,7 +80,7 @@ export default function AdminConversationPage() {
              </div>
             <main className="flex-1 overflow-hidden">
                 <ChatWindow
-                    conversationId={conversation.id}
+                    conversation={conversation}
                     otherParticipant={otherParticipant}
                 />
             </main>

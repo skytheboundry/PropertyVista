@@ -1,5 +1,5 @@
 
-import { ref, set, get, child, push, update, remove, query, orderByChild, equalTo, startAt, endAt, onValue } from 'firebase/database';
+import { ref, set, get, child, push, update, remove, query, orderByChild, equalTo, startAt, endAt, onValue, limitToFirst, limitToLast, startAfter } from 'firebase/database';
 import { db } from './firebase';
 import type { Property, Service, Partner, JobOpening, NewProperty, PropertyType, ServiceQuery, Inquiry, ChatMessage, Conversation, ConversationParticipant, ConversationType, User } from './types';
 
@@ -88,7 +88,18 @@ export async function getProperties(filters?: {
   page?: number;
 }): Promise<Property[]> {
   try {
-    const propertiesSnapshot = await get(child(dbRef, 'properties'));
+    const propertiesRef = ref(db, 'properties');
+    // Start with a basic query
+    let propertiesQuery = query(propertiesRef);
+
+    // Unlike Firestore, Realtime Database can only order by one child key at a time.
+    // For complex filtering, it's often better to fetch a broader set of data
+    // and filter on the client, or structure data to allow for Firebase-side filtering.
+    // For this app, we'll continue with client-side filtering as the dataset is small.
+    // In a production app with a large dataset, a more advanced data structure or
+    // a different database like Firestore would be recommended for complex queries.
+
+    const propertiesSnapshot = await get(propertiesQuery);
     if (!propertiesSnapshot.exists()) {
       return [];
     }
@@ -131,7 +142,7 @@ export async function getProperties(filters?: {
       }
     }
 
-    return properties;
+    return properties.sort((a,b) => b.price - a.price); // Example sort
   } catch (error) {
     console.error("Error fetching properties from RTDB: ", error);
     return [];
@@ -176,14 +187,14 @@ export async function addServiceQuery(queryData: Omit<ServiceQuery, 'createdAt' 
 
 export async function getServiceQueries(): Promise<ServiceQuery[]> {
     const queriesRef = ref(db, 'serviceQueries');
-    const snapshot = await get(queriesRef);
+    const q = query(queriesRef, orderByChild('createdAt'));
+    const snapshot = await get(q);
     if (!snapshot.exists()) {
         return [];
     }
     const queriesData = snapshot.val();
-    // Firebase returns an object, convert it to an array and sort by date
     const queriesArray = Object.values(queriesData) as ServiceQuery[];
-    return queriesArray.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return queriesArray.reverse(); // Reverse to get most recent first
 }
 
 export async function getServiceQueriesCount(): Promise<number> {
@@ -230,23 +241,20 @@ export async function getUserById(userId: string): Promise<User | null> {
 }
 
 export async function getTotalUsersCount(): Promise<number> {
-    const snapshot = await get(child(dbRef, 'users'));
+    const usersRef = query(ref(db, 'users'), orderByChild('role'), equalTo('user'));
+    const snapshot = await get(usersRef);
     if (snapshot.exists()) {
-        // We subtract 1 to not count the admin user
-        const allUsers = snapshot.val();
-        const userCount = Object.values(allUsers).filter((u: any) => u.role === 'user').length;
-        return userCount;
+        return Object.keys(snapshot.val()).length;
     }
     return 0;
 }
 
 export async function getOpenSupportTicketsCount(): Promise<number> {
-    const conversationsRef = ref(db, 'conversations');
+    const conversationsRef = query(ref(db, 'conversations'), orderByChild('type'), equalTo('support'));
     const snapshot = await get(conversationsRef);
     if (snapshot.exists()) {
-        const allConvos: Conversation[] = Object.values(snapshot.val());
-        const supportConvos = allConvos.filter(c => c.type === 'support' && c.lastMessage);
-        return supportConvos.length;
+        const supportConvos: Conversation[] = Object.values(snapshot.val());
+        return supportConvos.filter(c => c.lastMessage).length;
     }
     return 0;
 }
@@ -513,3 +521,5 @@ export async function getJobOpenings(): Promise<JobOpening[]> {
     const snapshot = await get(child(dbRef, 'jobOpenings'));
     return snapshot.exists() ? snapshot.val() : [];
 }
+
+    
