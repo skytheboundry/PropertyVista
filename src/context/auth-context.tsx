@@ -8,13 +8,8 @@ import { ref, set, get, child, update, query, orderByChild, equalTo } from 'fire
 import { auth, db } from '@/lib/firebase';
 import { Loader2 } from 'lucide-react';
 import type { User as FirebaseUser } from 'firebase/auth';
+import type { User } from '@/lib/types';
 
-// Extend the Firebase User type to include our custom fields
-export interface User extends FirebaseUser {
-  walletBalance: number;
-  phoneNumber: string;
-  role: 'admin' | 'user';
-}
 
 interface AuthContextType {
   user: User | null;
@@ -41,7 +36,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           if (snapshot.exists()) {
             // Combine firebase user data with our custom data from RTDB
             const customData = snapshot.val();
-            setUser({ ...firebaseUser, ...customData });
+            const fullUser: User = { 
+                uid: firebaseUser.uid,
+                email: firebaseUser.email,
+                displayName: firebaseUser.displayName,
+                photoURL: firebaseUser.photoURL,
+                ...customData
+            };
+            setUser(fullUser);
           } else {
             // User exists in Auth, but not in DB. This can happen if they were deleted.
             // Sign them out to prevent access.
@@ -83,7 +85,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         };
         await set(userRef, userData);
         
-        setUser({ ...firebaseUser, ...userData });
+        setUser({ 
+            uid: firebaseUser.uid,
+            email: firebaseUser.email,
+            displayName: firebaseUser.displayName,
+            photoURL: firebaseUser.photoURL,
+            ...userData 
+        });
     } catch (error: any) {
         if (error.code === 'auth/email-already-in-use') {
             // This email is in Auth but might not be in our DB. Let's try to sign them in
@@ -106,7 +114,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                         role
                     };
                     await set(userRef, userData);
-                    setUser({ ...firebaseUser, ...userData });
+                     setUser({ 
+                        uid: firebaseUser.uid,
+                        email: firebaseUser.email,
+                        displayName: firebaseUser.displayName,
+                        photoURL: firebaseUser.photoURL,
+                        ...userData 
+                    });
                 } else {
                     // Both Auth and DB records exist. This is a standard "email in use" error.
                     throw new Error('This email address is already in use by another account.');
@@ -128,7 +142,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const snapshot = await get(child(ref(db), `users/${firebaseUser.uid}`));
     if (snapshot.exists()) {
       const customData = snapshot.val();
-      setUser({ ...firebaseUser, ...customData });
+       const fullUser: User = { 
+            uid: firebaseUser.uid,
+            email: firebaseUser.email,
+            displayName: firebaseUser.displayName,
+            photoURL: firebaseUser.photoURL,
+            ...customData
+        };
+      setUser(fullUser);
     } else {
       // If user exists in Auth but not DB, they have been deleted.
       // Sign them out immediately and throw an error.
