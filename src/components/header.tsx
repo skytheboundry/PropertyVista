@@ -18,24 +18,19 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { listenToUserConversations } from '@/lib/mock-data';
-import type { Conversation } from '@/lib/types';
+import { listenToUserConversations, markMessagesAsRead } from '@/lib/mock-data';
+import type { Conversation, ChatMessage } from '@/lib/types';
 import { Badge } from './ui/badge';
 
-const mainNavLinks = [
-  { href: '/properties', label: 'Properties' },
-  { href: '/messages', label: 'Messages' },
-  { href: '/register-property', label: 'Register Property' },
+const navLinks = [
+  { href: '/properties', label: 'Properties', primary: true },
+  { href: '/messages', label: 'Messages', primary: true },
+  { href: '/register-property', label: 'Register Property', primary: true },
+  { href: '/development', label: 'Development', primary: false },
+  { href: '/partners', label: 'Partners', primary: false },
+  { href: '/careers', label: 'Careers', primary: false },
+  { href: '/generate-description', label: 'AI Tool', primary: false },
 ];
-
-const moreNavLinks = [
-    { href: '/development', label: 'Development' },
-    { href: '/partners', label: 'Partners' },
-    { href: '/careers', label: 'Careers' },
-    { href: '/generate-description', label: 'AI Tool' },
-];
-
-const allNavLinks = [...mainNavLinks, ...moreNavLinks];
 
 export function Header() {
     const { user, signOut } = useAuth();
@@ -54,7 +49,7 @@ export function Header() {
                 const convoUnreadCount = Object.values(convo.messages).filter(
                     (msg) => !msg.read && msg.senderId !== user.uid
                 ).length;
-                return acc + (convoUnreadCount > 0 ? 1 : 0);
+                return acc + convoUnreadCount;
             }, 0);
             setUnreadCount(totalUnread);
         });
@@ -79,7 +74,7 @@ export function Header() {
           <Logo />
         </div>
         <nav className="hidden items-center gap-4 text-sm md:flex lg:gap-6">
-            {mainNavLinks.map((link) => (
+            {navLinks.filter(l => l.primary).map((link) => (
                 <Link
                     key={link.href}
                     href={link.href}
@@ -96,7 +91,7 @@ export function Header() {
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" className="dark:bg-slate-800 dark:border-slate-700">
-                    {moreNavLinks.map(link => (
+                    {navLinks.filter(l => !l.primary).map(link => (
                         <DropdownMenuItem key={link.href} asChild className="dark:text-slate-300 dark:focus:bg-slate-700 dark:focus:text-white">
                             <Link href={link.href}>{link.label}</Link>
                         </DropdownMenuItem>
@@ -117,7 +112,7 @@ export function Header() {
                       <Logo />
                   </div>
                 <nav className="grid gap-6 text-lg font-medium">
-                  {allNavLinks.map((link) => (
+                  {navLinks.map((link) => (
                     <Link
                       key={link.href}
                       href={link.href}
