@@ -1,5 +1,4 @@
-import { Header } from "@/components/header";
-import { Footer } from "@/components/footer";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Building2, HardHat, Scale, Handshake } from "lucide-react";
 import { getPartners } from "@/lib/mock-data";
@@ -16,7 +15,6 @@ export default async function PartnersPage() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Header />
       <main className="flex-1 bg-secondary">
         <div className="container mx-auto max-w-5xl py-12">
             <div className="text-center mb-12">
@@ -51,7 +49,6 @@ export default async function PartnersPage() {
             </div>
         </div>
       </main>
-      <Footer />
     </div>
   );
 }

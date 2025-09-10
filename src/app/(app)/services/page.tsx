@@ -1,6 +1,4 @@
 
-import { Header } from '@/components/header';
-import { Footer } from '@/components/footer';
 import { getServices } from '@/lib/mock-data';
 import { ServiceCard } from '@/components/service-card';
 import { Handshake } from 'lucide-react';
@@ -10,7 +8,6 @@ export default async function ServicesPage() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Header />
       <main className="flex-1 bg-secondary">
         <div className="container mx-auto max-w-5xl py-12">
             <div className="text-center mb-12">
@@ -29,7 +26,6 @@ export default async function ServicesPage() {
             </div>
         </div>
       </main>
-      <Footer />
     </div>
   );
 }

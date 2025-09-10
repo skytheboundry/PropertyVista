@@ -6,6 +6,9 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import SupportChatWidget from '@/components/support-chat-widget';
 import { Sidebar, SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
+import UserSidebar from '@/components/user-sidebar';
+import UserHeader from '@/components/user-header';
+import { Loader2 } from 'lucide-react';
 
 function AppLayoutContent({
   children,
@@ -22,19 +25,26 @@ function AppLayoutContent({
   }, [user, loading, router]);
 
   if (loading || !user) {
-    // You can show a loader here while checking auth status
-    return null; 
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-16 w-16 animate-spin" />
+      </div>
+    );
   }
 
   return (
-    <SidebarProvider>
-        <Sidebar>
-        </Sidebar>
-        <SidebarInset>
-            {children}
-            <SupportChatWidget />
-        </SidebarInset>
-    </SidebarProvider>
+    <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
+       <div className="hidden border-r bg-muted/40 md:block">
+        <UserSidebar />
+      </div>
+      <div className="flex flex-col">
+        <UserHeader />
+        <main className="flex-1 overflow-auto p-4 sm:p-6">
+          {children}
+          <SupportChatWidget />
+        </main>
+      </div>
+    </div>
   );
 }
 
@@ -45,7 +55,9 @@ export default function AppLayout({
 }) {
   return (
     <AuthProvider>
-      <AppLayoutContent>{children}</AppLayoutContent>
+       <SidebarProvider>
+          <AppLayoutContent>{children}</AppLayoutContent>
+       </SidebarProvider>
     </AuthProvider>
   )
 }

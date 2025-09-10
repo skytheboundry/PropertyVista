@@ -1,12 +1,10 @@
-import { Header } from "@/components/header";
-import { Footer } from "@/components/footer";
+
 import RegisterPropertyForm from "@/components/register-property-form";
 import { Building } from "lucide-react";
 
 export default function RegisterPropertyPage() {
   return (
     <div className="flex min-h-screen flex-col">
-      <Header />
       <main className="flex-1 bg-secondary">
         <div className="container mx-auto max-w-4xl py-12">
             <div className="text-center mb-10">
@@ -21,7 +19,6 @@ export default function RegisterPropertyPage() {
           <RegisterPropertyForm />
         </div>
       </main>
-      <Footer />
     </div>
   );
 }

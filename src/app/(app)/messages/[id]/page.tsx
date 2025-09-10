@@ -7,8 +7,6 @@ import { useAuth, User } from '@/context/auth-context';
 import { getConversationById } from '@/lib/mock-data';
 import type { Conversation, ConversationParticipant } from '@/lib/types';
 import ChatWindow from '@/components/chat-window';
-import { Header } from '@/components/header';
-import { Footer } from '@/components/footer';
 import { Loader2 } from 'lucide-react';
 
 export default function ConversationPage() {
@@ -60,7 +58,6 @@ export default function ConversationPage() {
 
     return (
         <div className="flex flex-col h-screen">
-            <Header />
             <main className="flex-1 overflow-hidden">
                 <ChatWindow
                     conversationId={conversation.id}

@@ -4,8 +4,6 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/auth-context';
-import { Header } from '@/components/header';
-import { Footer } from '@/components/footer';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { listenToUserConversations, markMessagesAsRead } from '@/lib/mock-data';
@@ -53,7 +51,6 @@ export default function MessagesPage() {
 
     return (
         <div className="flex min-h-screen flex-col bg-secondary dark:bg-slate-900">
-            <Header />
             <main className="flex-1 py-12">
                 <div className="container mx-auto max-w-4xl">
                     <div className="text-center mb-12">
@@ -118,7 +115,6 @@ export default function MessagesPage() {
                     </Card>
                 </div>
             </main>
-            <Footer />
         </div>
     );
 }

@@ -7,8 +7,6 @@ import Image from 'next/image';
 import { useAuth } from '@/context/auth-context';
 import { getProperties, deleteProperty } from '@/lib/mock-data';
 import type { Property } from '@/lib/types';
-import { Header } from '@/components/header';
-import { Footer } from '@/components/footer';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -73,7 +71,6 @@ export default function MyPropertiesPage() {
     
     return (
         <div className="flex min-h-screen flex-col bg-secondary">
-            <Header />
             <main className="flex-1 py-12">
                 <div className="container mx-auto max-w-6xl">
                     <div className="flex justify-between items-center mb-8">
@@ -165,8 +162,6 @@ export default function MyPropertiesPage() {
                     )}
                 </div>
             </main>
-            <Footer />
         </div>
     );
 }
-

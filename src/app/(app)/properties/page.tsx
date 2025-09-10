@@ -2,8 +2,6 @@
 'use client';
 
 import { Suspense, useState, useEffect, useCallback, useRef } from 'react';
-import { Header } from '@/components/header';
-import { Footer } from '@/components/footer';
 import { getProperties } from '@/lib/mock-data';
 import { PropertyCard } from '@/components/property-card';
 import PropertyFilters from '@/components/property-filters';
@@ -160,11 +158,9 @@ function PropertiesContent() {
 export default function PropertiesPage() {
   return (
     <div className="flex min-h-screen flex-col">
-      <Header />
       <Suspense fallback={<div>Loading...</div>}>
         <PropertiesContent />
       </Suspense>
-      <Footer />
     </div>
   );
 }

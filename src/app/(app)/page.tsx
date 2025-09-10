@@ -2,8 +2,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Header } from '@/components/header';
-import { Footer } from '@/components/footer';
 import { getProperties, getServices } from '@/lib/mock-data';
 import { PropertyCard } from '@/components/property-card';
 import { ArrowRight } from 'lucide-react';
@@ -16,7 +14,6 @@ export default async function Home() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Header />
       <main className="flex-1">
         <PropertySearchHero />
 
@@ -63,7 +60,6 @@ export default async function Home() {
           </div>
         </section>
       </main>
-      <Footer />
     </div>
   );
 }

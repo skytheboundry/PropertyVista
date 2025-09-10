@@ -1,12 +1,10 @@
-import { Header } from "@/components/header";
-import { Footer } from "@/components/footer";
+
 import DescriptionGeneratorForm from "@/components/description-generator-form";
 import { Bot } from "lucide-react";
 
 export default function GenerateDescriptionPage() {
   return (
     <div className="flex min-h-screen flex-col">
-      <Header />
       <main className="flex-1 bg-secondary">
         <div className="container mx-auto max-w-4xl py-12">
             <div className="text-center mb-10">
@@ -21,7 +19,6 @@ export default function GenerateDescriptionPage() {
           <DescriptionGeneratorForm />
         </div>
       </main>
-      <Footer />
     </div>
   );
 }

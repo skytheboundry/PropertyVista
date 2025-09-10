@@ -1,5 +1,4 @@
-import { Header } from "@/components/header";
-import { Footer } from "@/components/footer";
+
 import { Card, CardContent } from "@/components/ui/card";
 import { Building, Trees } from "lucide-react";
 import Image from "next/image";
@@ -7,7 +6,6 @@ import Image from "next/image";
 export default function DevelopmentPage() {
   return (
     <div className="flex min-h-screen flex-col">
-      <Header />
       <main className="flex-1 bg-secondary">
         <div className="container mx-auto max-w-5xl py-12">
             <div className="text-center mb-12">
@@ -82,7 +80,6 @@ export default function DevelopmentPage() {
 
         </div>
       </main>
-      <Footer />
     </div>
   );
 }

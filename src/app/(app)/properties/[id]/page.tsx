@@ -6,8 +6,6 @@ import Image from 'next/image';
 import { notFound, useParams } from 'next/navigation';
 import { BedDouble, Bath, LandPlot, MapPin, CheckCircle } from 'lucide-react';
 import { getPropertyById, getConversationForProperty, getUserById } from '@/lib/mock-data';
-import { Header } from '@/components/header';
-import { Footer } from '@/components/footer';
 import {
   Carousel,
   CarouselContent,
@@ -87,7 +85,6 @@ export default function PropertyDetailPage() {
   
   return (
     <div className="flex min-h-screen flex-col">
-      <Header />
       <main className="flex-1 bg-secondary">
         <div className="container mx-auto max-w-7xl py-8 md:py-12">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
@@ -197,7 +194,6 @@ export default function PropertyDetailPage() {
             />
         )}
       </main>
-      <Footer />
     </div>
   );
 }

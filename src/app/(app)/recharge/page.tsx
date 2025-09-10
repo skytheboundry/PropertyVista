@@ -5,8 +5,6 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Header } from "@/components/header";
-import { Footer } from "@/components/footer";
 import { Wallet } from "lucide-react";
 import { useAuth } from '@/context/auth-context';
 import { useRouter } from 'next/navigation';
@@ -89,7 +87,6 @@ export default function RechargePage() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Header />
       <main className="flex-1 bg-secondary">
         <div className="container mx-auto max-w-lg py-12">
             <div className="text-center mb-10">
@@ -139,7 +136,6 @@ export default function RechargePage() {
           )}
         </div>
       </main>
-      <Footer />
     </div>
   );
 }
