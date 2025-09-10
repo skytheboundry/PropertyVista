@@ -74,6 +74,49 @@ export function Header() {
 
     const mainNavLinks = navLinks.filter(l => !l.more && (!l.auth || user));
     const moreNavLinks = navLinks.filter(l => l.more && (!l.auth || user));
+    
+    if (user?.role === 'admin') {
+        return (
+             <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 dark:bg-slate-900/95 dark:border-slate-800">
+                <div className="flex h-14 items-center justify-between px-4 sm:px-6 lg:px-8">
+                    <div className="mr-4 flex">
+                       <Logo />
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                                    <Avatar className="h-8 w-8">
+                                        <AvatarImage src={user.photoURL || ''} alt={user.displayName || 'User'} />
+                                        <AvatarFallback>{getInitials(user.displayName)}</AvatarFallback>
+                                    </Avatar>
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent className="w-56 dark:bg-slate-800 dark:border-slate-700" align="end" forceMount>
+                                <DropdownMenuLabel className="font-normal dark:text-white">
+                                    <div className="flex flex-col space-y-1">
+                                        <p className="text-sm font-medium leading-none">{user.displayName}</p>
+                                        <p className="text-xs leading-none text-muted-foreground dark:text-slate-400">{user.email}</p>
+                                    </div>
+                                </DropdownMenuLabel>
+                                <DropdownMenuSeparator className="dark:bg-slate-700"/>
+                                <DropdownMenuItem asChild className="cursor-pointer dark:text-slate-300 dark:focus:bg-slate-700 dark:focus:text-white">
+                                <Link href="/admin">
+                                        <LayoutDashboard className="mr-2 h-4 w-4" />
+                                        <span>Admin Panel</span>
+                                    </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator className="dark:bg-slate-700"/>
+                                <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer dark:text-slate-300 dark:focus:bg-slate-700 dark:focus:text-white">
+                                    Sign out
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </div>
+                </div>
+            </header>
+        )
+    }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 dark:bg-slate-900/95 dark:border-slate-800">

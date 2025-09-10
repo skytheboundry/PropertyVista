@@ -20,7 +20,6 @@ function AdminLayoutContent({
       if (!user) {
         router.push('/login');
       } else if (user.role !== 'admin') {
-        // You can create a dedicated 'unauthorized' page as well
         router.push('/'); 
       }
     }
@@ -35,9 +34,9 @@ function AdminLayoutContent({
   }
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-muted/10">
       <AdminSidebar />
-      <main className="flex-1 bg-secondary/20">
+      <main className="flex-1">
         {children}
       </main>
     </div>
