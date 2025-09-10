@@ -1,9 +1,10 @@
 
+
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { onAuthStateChanged, signOut as firebaseSignOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } from 'firebase/auth';
-import { ref, set, get, child, update } from 'firebase/database';
+import { ref, set, get, child, update, query, orderByChild, equalTo } from 'firebase/database';
 import { auth, db } from '@/lib/firebase';
 import { Loader2 } from 'lucide-react';
 import type { User as FirebaseUser } from 'firebase/auth';
@@ -63,16 +64,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signUp = async (email: string, password: string, displayName: string, phoneNumber: string) => {
     try {
+        // First, check if email exists in the Realtime Database
+        const usersRef = ref(db, 'users');
+        const emailQuery = query(usersRef, orderByChild('email'), equalTo(email));
+        const snapshot = await get(emailQuery);
+
+        if (snapshot.exists()) {
+            throw new Error('This email address is already in use by another account.');
+        }
+
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         const firebaseUser = userCredential.user;
         await updateProfile(firebaseUser, { displayName });
         
         const userRef = ref(db, 'users/' + firebaseUser.uid);
         const userData = {
-        displayName,
-        email,
-        phoneNumber,
-        walletBalance: 0, 
+            displayName,
+            email,
+            phoneNumber,
+            walletBalance: 0, 
         };
         await set(userRef, userData);
         
