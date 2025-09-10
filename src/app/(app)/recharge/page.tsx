@@ -6,16 +6,18 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { Wallet } from "lucide-react";
 import RechargeForm from '@/components/recharge-form';
-import RechargeUpiPayment from '@/components/recharge-upi-payment';
 import type { RechargeFormData } from '@/lib/types';
 import { useAuth } from '@/context/auth-context';
 import { useRouter } from 'next/navigation';
+import { useToast } from '@/hooks/use-toast';
+import GenericUpiPayment from '@/components/generic-upi-payment';
 
 export default function RechargePage() {
   const [step, setStep] = useState<'details' | 'payment'>('details');
   const [formData, setFormData] = useState<RechargeFormData | null>(null);
-  const { user, loading } = useAuth();
+  const { user, loading, updateUserBalance } = useAuth();
   const router = useRouter();
+  const { toast } = useToast();
 
   if (loading) {
     return null; 
@@ -36,6 +38,37 @@ export default function RechargePage() {
       setFormData(null);
   }
 
+  const handlePaymentConfirmation = async () => {
+    if (!user || !formData) {
+        toast({
+            variant: 'destructive',
+            title: 'Error',
+            description: 'User or form data is missing.',
+        });
+        return false;
+    }
+    
+    try {
+      const newBalance = user.walletBalance + formData.rechargeAmount;
+      await updateUserBalance(user.uid, newBalance);
+      
+      router.push('/');
+      toast({
+        title: 'Recharge Successful',
+        description: `Your wallet has been credited with ₹${formData.rechargeAmount}.`,
+      });
+      return true;
+    } catch (error: any) {
+        toast({
+            variant: 'destructive',
+            title: 'Recharge Failed',
+            description: error.message || 'An unexpected error occurred.',
+        });
+        return false;
+    }
+  };
+
+
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
@@ -54,7 +87,13 @@ export default function RechargePage() {
                 </p>
             </div>
           {step === 'details' && <RechargeForm onSubmit={handleDetailsSubmit} />}
-          {step === 'payment' && formData && <RechargeUpiPayment formData={formData} onBack={handleBack} />}
+          {step === 'payment' && formData && (
+            <GenericUpiPayment
+              amount={formData.rechargeAmount}
+              onConfirm={handlePaymentConfirmation}
+              onBack={handleBack}
+            />
+          )}
         </div>
       </main>
       <Footer />

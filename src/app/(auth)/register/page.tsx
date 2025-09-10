@@ -12,7 +12,7 @@ import Link from "next/link";
 import { UserPlus } from "lucide-react";
 import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/logo';
-import UpiPayment from '@/components/upi-payment';
+import GenericUpiPayment from '@/components/generic-upi-payment';
 import type { UserFormData } from '@/lib/types';
 import { useEffect } from 'react';
 
@@ -22,10 +22,10 @@ export default function RegisterPage() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { signUp } = useAuth();
+  const { toast } = useToast();
 
   const step = searchParams.get('step');
-
-  const { toast } = useToast();
 
   useEffect(() => {
     // If the step is 'payment' but there's no form data, redirect back to details
@@ -46,6 +46,28 @@ export default function RegisterPage() {
     setFormData(data);
     router.push(`${pathname}?step=payment`);
   };
+
+  const handlePaymentConfirmation = async () => {
+    if (!formData) return false;
+    const { email, password, name, phoneNumber, rechargeAmount } = formData;
+    
+    try {
+      await signUp(email, password, name, phoneNumber, rechargeAmount);
+      router.push('/');
+      toast({
+        title: 'Registration Successful',
+        description: `Welcome to Vista Property! Your wallet has been credited with ₹${rechargeAmount}.`,
+      });
+      return true;
+    } catch (error: any) {
+        toast({
+            variant: 'destructive',
+            title: 'Registration Failed',
+            description: error.message,
+        });
+        return false;
+    }
+  };
   
   if (step === 'payment' && formData) {
       return (
@@ -54,7 +76,17 @@ export default function RegisterPage() {
               <Logo />
           </header>
           <main className="flex-1 flex items-center justify-center py-12">
-              <UpiPayment formData={formData} />
+              <GenericUpiPayment 
+                amount={formData.rechargeAmount}
+                onConfirm={handlePaymentConfirmation}
+                onBack={() => router.push('/register')}
+                header={
+                  <>
+                    <CardTitle className="text-2xl font-headline">Complete Your Payment</CardTitle>
+                    <CardDescription>Scan the QR code with your UPI app or pay to the UPI ID below.</CardDescription>
+                  </>
+                }
+              />
           </main>
         </div>
       )
