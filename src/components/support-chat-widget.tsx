@@ -7,8 +7,9 @@ import { MessageSquare, X, Loader2 } from 'lucide-react';
 import { Card } from './ui/card';
 import ChatWindow from './chat-window';
 import { useAuth } from '@/context/auth-context';
-import { getAdminUser, startSupportConversation, getConversationById } from '@/lib/mock-data';
+import { getAdminUser, startSupportConversation, getConversationById, sendChatMessage } from '@/lib/mock-data';
 import type { ConversationParticipant, Conversation } from '@/lib/types';
+import { generateSupportGreeting } from '@/ai/flows/generate-support-greeting';
 
 export default function SupportChatWidget() {
     const [isOpen, setIsOpen] = useState(false);
@@ -45,7 +46,23 @@ export default function SupportChatWidget() {
 
             const convoId = await startSupportConversation(userParticipant, adminParticipant);
             const fullConvo = await getConversationById(convoId);
-            setConversation(fullConvo);
+
+            // If there are no messages, have the bot send a greeting.
+            if (fullConvo && (!fullConvo.messages || Object.keys(fullConvo.messages).length === 0)) {
+                try {
+                    const greetingResponse = await generateSupportGreeting({ userName: user.displayName || 'there' });
+                    await sendChatMessage(convoId, adminUser.uid, greetingResponse.greeting);
+                } catch(e) {
+                    console.error("Failed to generate bot greeting", e);
+                    // fallback greeting
+                    await sendChatMessage(convoId, adminUser.uid, 'Hello! How can I help you today?');
+                }
+            }
+            
+            // Refetch conversation to include the new message
+            const finalConvo = await getConversationById(convoId);
+            setConversation(finalConvo);
+
             setIsLoading(false);
         }
 
