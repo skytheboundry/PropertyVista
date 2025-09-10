@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -7,9 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getAgentConversations } from '@/lib/mock-data';
-import type { Conversation, ChatMessage } from '@/lib/types';
+import type { Conversation, ConversationParticipant } from '@/lib/types';
 import { useAuth } from '@/context/auth-context';
-import ChatWindow from '@/components/chat-window';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { Inbox, MessageSquare } from 'lucide-react';
@@ -33,9 +31,9 @@ export default function AgentInboxPage() {
         fetchConversations();
     }, [user]);
 
-    const getOtherParticipant = (convo: Conversation) => {
+    const getOtherParticipant = (convo: Conversation): ConversationParticipant | null => {
         if (!user) return null;
-        return convo.participants.find(p => p.uid !== user.uid);
+        return convo.participants.find(p => p.uid !== user.uid) || null;
     }
     
     const getInitials = (name: string | null) => {
@@ -105,7 +103,7 @@ export default function AgentInboxPage() {
                             <div className="md:col-span-2 h-full flex flex-col items-center justify-center">
                                 {selectedConversation && otherParticipantForSelected ? (
                                      <div className="w-full h-full flex flex-col">
-                                        <ChatWindow key={selectedConversation.id} conversationId={selectedConversation.id} otherParticipant={otherParticipantForSelected} />
+                                        <AgentChatWindow key={selectedConversation.id} conversationId={selectedConversation.id} otherParticipant={otherParticipantForSelected} />
                                     </div>
                                 ) : (
                                     <div className="text-center text-muted-foreground">

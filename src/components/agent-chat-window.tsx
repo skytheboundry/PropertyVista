@@ -3,7 +3,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -61,7 +61,7 @@ export default function AgentChatWindow({ conversationId, otherParticipant, onCl
                 <AvatarImage src={otherParticipant.photoURL || undefined} alt={otherParticipant.displayName || 'User'} />
                 <AvatarFallback>{getInitials(otherParticipant.displayName)}</AvatarFallback>
             </Avatar>
-            <CardTitle className="text-lg">{otherParticipant.displayName}</CardTitle>
+            <CardTitle className="text-lg">{otherParticipant.displayName || 'User'}</CardTitle>
          </div>
         {onClose && (
             <Button variant="ghost" size="icon" onClick={onClose}>
@@ -85,8 +85,8 @@ export default function AgentChatWindow({ conversationId, otherParticipant, onCl
                 >
                   {!isSender && (
                     <Avatar className="h-8 w-8">
-                       <AvatarImage src={participant.photoURL || undefined} />
-                      <AvatarFallback>{getInitials(participant.displayName)}</AvatarFallback>
+                       <AvatarImage src={participant?.photoURL || undefined} />
+                      <AvatarFallback>{getInitials(participant?.displayName || null)}</AvatarFallback>
                     </Avatar>
                   )}
                   <div
@@ -101,8 +101,8 @@ export default function AgentChatWindow({ conversationId, otherParticipant, onCl
                   </div>
                   {isSender && (
                     <Avatar className="h-8 w-8">
-                       <AvatarImage src={participant.photoURL || undefined} />
-                      <AvatarFallback>{getInitials(participant.displayName)}</AvatarFallback>
+                       <AvatarImage src={participant?.photoURL || undefined} />
+                      <AvatarFallback>{getInitials(participant?.displayName || null)}</AvatarFallback>
                     </Avatar>
                   )}
                 </div>
