@@ -76,7 +76,7 @@ export default function MessagesPage() {
                                 <ul className="divide-y dark:divide-slate-700">
                                     {conversations.map(convo => {
                                         const otherParticipant = getOtherParticipant(convo);
-                                        const hasUnread = user ? (convo.unreadCounts?.[user.uid] || 0) > 0 : false;
+                                        const hasUnread = user && convo.unreadCounts ? (convo.unreadCounts[user.uid] || 0) > 0 : false;
                                         return (
                                             <li key={convo.id}>
                                                 <Link href={`/messages/${convo.id}`} 

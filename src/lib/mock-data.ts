@@ -5,6 +5,7 @@
 
 
 
+
 import { ref, set, get, child, push, update, remove, query, orderByChild, equalTo, startAt, endAt, onValue } from 'firebase/database';
 import { db } from './firebase';
 import type { Property, Service, Partner, JobOpening, NewProperty, PropertyType, ServiceQuery, Inquiry, ChatMessage, Conversation, ConversationParticipant } from './types';
@@ -231,7 +232,8 @@ export async function startOrGetConversation(user1: ConversationParticipant, use
 
 
 export async function sendChatMessage(conversationId: string, senderId: string, text: string): Promise<string> {
-    const messagesRef = ref(db, `conversations/${conversationId}/messages`);
+    const conversationRef = ref(db, `conversations/${conversationId}`);
+    const messagesRef = child(conversationRef, 'messages');
     const newMessageRef = push(messagesRef);
     const messageId = newMessageRef.key!;
     
@@ -243,29 +245,27 @@ export async function sendChatMessage(conversationId: string, senderId: string, 
         timestamp: Date.now(),
         read: false,
     };
-    
-    await set(newMessageRef, newMessage);
 
-    // Also update the conversation's last message and timestamp, and increment unread count for the other user.
-    const conversationRef = ref(db, `conversations/${conversationId}`);
+    // Get current conversation to find the other user and their unread count
     const convoSnapshot = await get(conversationRef);
-    if(convoSnapshot.exists()) {
-        const conversation = convoSnapshot.val() as Conversation;
-        const otherUserId = conversation.participantIds.find(id => id !== senderId);
-        
-        const updates: Partial<Conversation> & { [key: string]: any } = {
-            lastMessage: newMessage,
-            updatedAt: Date.now(),
-        };
-
-        if (otherUserId) {
-            const newUnreadCount = (conversation.unreadCounts?.[otherUserId] || 0) + 1;
-            updates[`unreadCounts/${otherUserId}`] = newUnreadCount;
-        }
-
-        await update(conversationRef, updates);
+    if (!convoSnapshot.exists()) {
+        throw new Error("Conversation does not exist.");
     }
+    const conversation = convoSnapshot.val() as Conversation;
+    const otherUserId = conversation.participantIds.find(id => id !== senderId);
 
+    // Atomically update multiple locations
+    const updates: { [key: string]: any } = {};
+    updates[`conversations/${conversationId}/messages/${messageId}`] = newMessage;
+    updates[`conversations/${conversationId}/lastMessage`] = newMessage;
+    updates[`conversations/${conversationId}/updatedAt`] = Date.now();
+
+    if (otherUserId) {
+        const currentUnreadCount = conversation.unreadCounts?.[otherUserId] || 0;
+        updates[`conversations/${conversationId}/unreadCounts/${otherUserId}`] = currentUnreadCount + 1;
+    }
+    
+    await update(ref(db), updates);
 
     return messageId;
 }
@@ -333,11 +333,16 @@ export function listenToUserConversations(userId: string, callback: (conversatio
     
     const unsubscribe = onValue(conversationsRef, (snapshot) => {
         if (snapshot.exists()) {
-            const allConversations: Conversation[] = Object.values(snapshot.val());
-            const userConversations = allConversations
-                .filter(convo => convo.participantIds && convo.participantIds.includes(userId))
-                .sort((a, b) => b.updatedAt - a.updatedAt);
-            callback(userConversations);
+            const allConversationsData = snapshot.val();
+            if (allConversationsData) {
+                const allConversations: Conversation[] = Object.values(allConversationsData);
+                const userConversations = allConversations
+                    .filter(convo => convo && convo.participantIds && convo.participantIds.includes(userId))
+                    .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+                callback(userConversations);
+            } else {
+                 callback([]);
+            }
         } else {
             callback([]);
         }
