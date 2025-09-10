@@ -119,6 +119,9 @@ export function Header() {
                 </Button>
               </SheetTrigger>
               <SheetContent side="left" className="p-0 dark:bg-slate-900 dark:border-slate-800">
+                <SheetHeader className="p-4">
+                  <SheetTitle className="sr-only">Main Menu</SheetTitle>
+                </SheetHeader>
                 <UserSidebar />
               </SheetContent>
             </Sheet>
